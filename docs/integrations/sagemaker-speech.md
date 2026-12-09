@@ -1,94 +1,74 @@
 # SageMaker speech integration
 
-## Purpose
+## Purpose and service boundary
 
-X-platform exposes a stable, authenticated speech-session API while delegating model inference to
-independently deployed Amazon SageMaker endpoints. The SageMaker project remains a separate repository
-and is not vendored or copied into this repository.
+X-platform exposes an authenticated Node.js speech-session API. A private Python gateway in the separate
+`auraecosystem/Sagemaker` repository owns the SageMaker experimental HTTP/2 bidirectional-stream SDK.
+This split is intentional: the standard JavaScript SageMaker Runtime SDK documents response streaming, but
+the bidirectional operation used by these STT models is provided by AWS's experimental Python SDK.
 
-## Ownership
-
-- X-platform owns client authentication, authorization, public API compatibility, session state, quotas,
-  model alias routing, WebSocket transport, event normalization, and observability.
-- The Sagemaker repository owns deployment examples, model-specific inference behavior, and AWS/SageMaker
-  operational guidance.
-- AWS owns the managed SageMaker runtime. The customer operates the endpoint and pays the applicable
-  infrastructure and model-package charges.
-- LMLM remains independent. It can subscribe to normalized transcript events through an explicit adapter;
-  X-platform must not require LMLM to be installed to serve speech sessions.
+- X-platform owns public authentication, session state, quotas, WebSocket relay, event forwarding and observability.
+- Sagemaker owns the private WebSocket gateway and SageMaker SDK invocation.
+- AWS endpoint deployment remains an operator-managed action.
+- LMLM remains independent and may consume normalized transcript events through an explicit adapter.
 
 ## Request flow
 
 ```text
-Client
-  | HTTPS: create session (X-platform auth)
-  v
-X-platform API / Session Manager
-  | validate model, quota, PCM format
-  v
-Speech Provider Adapter
-  | AWS SDK + IAM/SigV4, bidirectional HTTP/2
-  v
-Amazon SageMaker endpoint
-  | partial/final transcript events
-  v
-Speech Provider Adapter -> Event Normalizer -> Client WebSocket
+Client --HTTPS--> X-platform session API
+Client --WSS----> X-platform WebSocket relay
+                       |
+                       | private WSS + service bearer token
+                       v
+                Sagemaker speech_gateway.py
+                       |
+                       | AWS SDK / IAM SigV4 / HTTP2
+                       v
+                SageMaker bidirectional endpoint
 ```
 
-The browser or external client never receives AWS credentials, SageMaker endpoint identifiers, private
-endpoint URLs, or SigV4 signing material. Do not proxy raw AWS credentials through the public API.
+Browser clients never receive AWS credentials, endpoint names, private gateway tokens, or SigV4 signing material.
+The private gateway must not be exposed as a public API.
 
 ## Public contract
 
-The OpenAPI 3.1 contract is in [`api/sagemaker-speech.openapi.yaml`](../../api/sagemaker-speech.openapi.yaml).
+See [`api/sagemaker-speech.openapi.yaml`](../../api/sagemaker-speech.openapi.yaml).
 
-- `POST /v1/speech/sessions`: create an authenticated session and select a configured model alias.
+- `POST /v1/speech/sessions`: create an authenticated session.
 - `GET /v1/speech/sessions/{session_id}`: inspect session state.
-- `DELETE /v1/speech/sessions/{session_id}`: terminate a session.
-- `wss://.../v1/speech/sessions/{session_id}/stream`: stream binary PCM frames and receive normalized JSON events.
+- `DELETE /v1/speech/sessions/{session_id}`: terminate the session.
+- `wss://.../v1/speech/sessions/{session_id}/stream`: relay mono PCM frames and normalized JSON events.
 
-Initial model aliases:
+The initial aliases are `assemblyai-stt-3.7-realtime-agent` and
+`assemblyai-universal-3.6-pro-streaming`. Audio is signed 16-bit little-endian mono PCM. The gateway enforces
+20-1000 ms frames and a configured sample rate between 8 kHz and 96 kHz; the model itself must support the
+selected rate.
 
-- `assemblyai-stt-3.7-realtime-agent`
-- `assemblyai-universal-3.6-pro-streaming`
+## X-platform configuration
 
-Initial audio encoding is signed 16-bit little-endian PCM, mono. Sample rate and frame duration must be validated
-against the configured endpoint/model. The service must preserve frame order, apply bounded buffering and
-backpressure, and handle cancellation and the model stream duration limit.
+Set in the X-platform service environment:
 
-## Required adapter behavior
+- `PUBLIC_BASE_URL`: externally reachable HTTPS origin used to construct the public WSS URL.
+- `SAGEMAKER_SPEECH_GATEWAY_URL`: private `wss://` gateway URL (use `ws://127.0.0.1:8765` only for local development).
+- `SPEECH_GATEWAY_TOKEN`: same high-entropy service token configured in the private gateway.
+- `SPEECH_MAX_CONCURRENT_SESSIONS`: per-platform-key concurrency limit.
+- `SPEECH_SESSION_TTL_SECONDS`: maximum session lifetime.
 
-1. Resolve model aliases to server-side endpoint configuration; never accept arbitrary endpoint names from clients.
-2. Establish SageMaker bidirectional HTTP/2 streaming with AWS SDK support and IAM/SigV4.
-3. Use server-side AWS credential resolution; do not accept AWS keys in API requests.
-4. Map model-specific messages into the stable events `transcript.partial`, `transcript.final`,
-   `turn.end`, `session.closed`, and `error`.
-5. Enforce per-user and global concurrency quotas, session TTLs, bounded queues, and request-size limits.
-6. Close upstream streams on disconnect, timeout, cancellation, and all error paths.
-7. Record operational metadata without logging audio, credentials, or transcript content by default.
+The gateway URL and token must be configured together. If they are absent, speech session creation returns 503.
 
-## Configuration
+## Security and operations
 
-Configure deployment-specific values outside source control:
+- Use TLS/WSS for all non-localhost service traffic.
+- Restrict private gateway network ingress to X-platform.
+- Use a dedicated IAM role with least-privilege `sagemaker:InvokeEndpoint` permissions for only configured endpoints.
+- Configure endpoint aliases only on the server; never accept endpoint names from callers.
+- Enforce bounded WebSocket message sizes, concurrency limits and session expiry.
+- Never log raw audio, transcripts, bearer tokens or AWS credentials by default.
+- The current session store is in-memory and single-process; use a shared store before multi-instance deployment.
+- The current API key is a single application credential; introduce per-principal identity and authorization before multi-tenant production use.
 
-- `AWS_REGION`
-- `SAGEMAKER_STT_37_ENDPOINT_NAME`
-- `SAGEMAKER_UNIVERSAL_36_ENDPOINT_NAME`
-- `SPEECH_MAX_CONCURRENT_SESSIONS`
-- `SPEECH_SESSION_TTL_SECONDS`
+## Verification status
 
-The endpoint must already exist and be healthy in the selected AWS region. Endpoint deployment and deletion are
-operator-controlled actions; this integration does not create AWS resources automatically.
-
-## Non-goals for this integration phase
-
-- Consolidating the two Git repositories.
-- Making LMLM a dependency of X-platform or Sagemaker.
-- Adding AWS credentials or account-specific endpoint identifiers to source control.
-- Deploying or changing live AWS resources.
-- Depending on third-party repositories or external hosted proxy services.
-
-## Status
-
-This document and the OpenAPI contract establish the first integration milestone. A production adapter and
-end-to-end tests remain separate implementation work and must not be considered complete until verified.
+The adapter, route wiring and tests are committed on the integration branch. They have not yet been run in this
+environment against a live AWS endpoint. CI must pass and a private gateway smoke test must be completed before
+production use.
