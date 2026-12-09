@@ -38,7 +38,7 @@ function publicSession(session) {
 export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttlSeconds = 900, maxConcurrentSessions = 10 }) {
   if (!sessionStore) return async () => false;
   const active = new Map();
-  const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024, perMessageDeflate: false });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024, perMessageDeflate: false });
 
   server.on("upgrade", async (request, socket, head) => {
     let url;
@@ -77,7 +77,7 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
         client.on("message", (data, isBinary) => {
           if (upstream.readyState !== WebSocket.OPEN) return;
           if (isBinary) {
-            if (data.length === 0 || data.length > 64 * 1024 || data.length % 2 !== 0) {
+            if (data.length === 0 || data.length > 192 * 1024 || data.length % 2 !== 0) {
               client.close(1003, "invalid PCM frame");
               return;
             }
