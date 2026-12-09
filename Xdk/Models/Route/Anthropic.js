@@ -7,6 +7,6 @@ const client = new Anthropic({
 
 const message = await client.messages.create({
 	model: "anthropic/claude-3-5-sonnet-latest",
-	max_tokens: 1024,
+	max_tokens: 10246,
 	messages: [{ role: "user", content: "Hello" }],
 });
