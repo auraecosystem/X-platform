@@ -1,0 +1,6 @@
+{
+  "title": "Unsupported Authentication",
+  "detail": "Authenticating with Unknown is forbidden for this endpoint.  Supported authentication types are [OAuth 2.0 Application-Only, OAuth 2.0 User Context, OAuth 1.0a User Context, Unknown].",
+  "type": "https://api.twitter.com/2/problems/unsupported-authentication",
+  "status": 403
+}
