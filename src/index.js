@@ -7,3 +7,4 @@ export { ToolRegistry } from "./agent/tool-registry.js";
 export { redactSecrets } from "./security/redact.js";
 export { validateSpeechSessionRequest, SPEECH_MODEL_ALIASES } from "./speech/contract.js";
 export { InMemorySpeechSessionStore } from "./speech/session-store.js";
+export { createApiServer } from "./server.js";

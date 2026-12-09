@@ -1,5 +1,11 @@
 # Security baseline
 
+## Platform API authentication
+- The initial HTTP service requires a platform Bearer key of at least 32 characters for protected routes.
+- The shared key is a bootstrap control only; do not treat it as multi-user authentication.
+- Keep the service on loopback or a trusted private network until TLS ingress, identity-scoped authorization and distributed rate limits are deployed.
+- The public health endpoint reveals only liveness.
+
 ## Secrets
 - Inject secrets through a managed secret store or runtime environment.
 - Never commit tokens, API keys, OAuth secrets, AWS credentials, signed URLs or private endpoint names.
@@ -25,9 +31,10 @@
 api/Traffic-policy.yaml is an ngrok-specific sample with placeholder geography, disabled rate-limit enforcement and unrelated forwarding destinations. It is not an approved production policy and must not be deployed as-is.
 
 ## Operational checklist
+- [ ] Replace shared platform key with scoped identity and authorization.
 - [ ] OAuth redirect URI and state validation.
 - [ ] Token storage encryption and rotation.
-- [ ] Per-user and per-app quotas.
+- [ ] Distributed per-user and per-app quotas.
 - [ ] Request and response size limits.
 - [ ] Audit events without secrets or transcript payloads.
 - [ ] Dependency/container scanning.
