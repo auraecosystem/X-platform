@@ -31,7 +31,7 @@ async function readJson(request, maxBytes = 16 * 1024) {
   catch { throw Object.assign(new Error("Request body must be valid JSON"), { status: 400 }); }
 }
 function publicSession(session) {
-  const { owner_id, ...safe } = session;
+  const { owner_id, stream_token_hash, ...safe } = session;
   return safe;
 }
 
@@ -45,22 +45,18 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
     try { url = new URL(request.url, "http://localhost"); } catch { socket.destroy(); return; }
     const match = /^\/v1\/speech\/sessions\/([^/]+)\/stream$/.exec(url.pathname);
     if (!match) return;
-    const bearer = /^Bearer ([^\s]+)$/.exec(request.headers.authorization || "")?.[1];
-    if (!bearer || !safeEqual(bearer, apiKey)) {
+    const protocols = (request.headers["sec-websocket-protocol"] || "").split(",").map(value => value.trim());
+    const streamTokenProtocol = protocols.find(value => value.startsWith("xplatform.token."));
+    const streamToken = streamTokenProtocol?.slice("xplatform.token.".length);
+    const sessionId = decodeURIComponent(match[1]);
+    const session = sessionStore.get(sessionId, ownerFor(apiKey));
+    if (!session || !provider || !sessionStore.validateStreamToken(sessionId, streamToken)) {
       socket.write("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n");
       socket.destroy();
       return;
     }
-    const ownerId = ownerFor(bearer);
-    const sessionId = decodeURIComponent(match[1]);
-    const session = sessionStore.get(sessionId, ownerId);
-    if (!session || !provider) {
-      socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
-      socket.destroy();
-      return;
-    }
     try {
-      sessionStore.transition(sessionId, ownerId, "connecting");
+      sessionStore.transition(sessionId, session.owner_id, "connecting");
       const upstream = await provider.connect(session);
       wss.handleUpgrade(request, socket, head, client => {
         const expiryDelay = Math.max(1, Date.parse(session.expires_at) - Date.now() - 1000);
@@ -70,14 +66,14 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
             client.close(1000, "session expired");
           }
           if (upstream.readyState === WebSocket.OPEN) upstream.close(1000, "session expired");
-          const current = sessionStore.get(sessionId, ownerId);
+          const current = sessionStore.get(sessionId, session.owner_id);
           if (current && ["connecting", "streaming"].includes(current.state)) {
-            try { sessionStore.close(sessionId, ownerId); } catch {}
+            try { sessionStore.close(sessionId, session.owner_id); } catch {}
           }
         }, expiryDelay);
         expiryTimer.unref?.();
         active.set(sessionId, { client, upstream, expiryTimer });
-        sessionStore.transition(sessionId, ownerId, "streaming");
+        sessionStore.transition(sessionId, session.owner_id, "streaming");
         client.on("message", (data, isBinary) => {
           if (upstream.readyState !== WebSocket.OPEN) return;
           if (isBinary) {
@@ -101,9 +97,9 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
           active.delete(sessionId);
           if (upstream.readyState === WebSocket.OPEN || upstream.readyState === WebSocket.CONNECTING) upstream.close();
           if (client.readyState === WebSocket.OPEN) client.close();
-          const current = sessionStore.get(sessionId, ownerId);
+          const current = sessionStore.get(sessionId, session.owner_id);
           if (current && ["connecting", "streaming"].includes(current.state)) {
-            try { sessionStore.close(sessionId, ownerId); } catch {}
+            try { sessionStore.close(sessionId, session.owner_id); } catch {}
           }
         };
         client.once("close", cleanup);
@@ -117,9 +113,9 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
         });
       });
     } catch {
-      const current = sessionStore.get(sessionId, ownerId);
+      const current = sessionStore.get(sessionId, session.owner_id);
       if (current && ["created", "connecting"].includes(current.state)) {
-        try { sessionStore.transition(sessionId, ownerId, "failed"); } catch {}
+        try { sessionStore.transition(sessionId, session.owner_id, "failed"); } catch {}
       }
       socket.write("HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n");
       socket.destroy();
