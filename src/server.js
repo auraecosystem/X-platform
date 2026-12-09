@@ -33,13 +33,13 @@ export function createApiServer({ xApiClient, apiKey, speechSessionStore, speech
     try { url = new URL(request.url, "http://localhost"); }
     catch { return sendJson(response, 400, { error: { code: "bad_request", message: "Invalid request URL" } }); }
 
-    if (url.pathname === "/health") return sendJson(response, 200, { status: "ok" });
     if (await handleSpeechRequest(request, response, url)) return;
 
     if (request.method !== "GET") {
       response.setHeader("allow", "GET");
       return sendJson(response, 405, { error: { code: "method_not_allowed", message: "Only GET is supported" } });
     }
+    if (url.pathname === "/health") return sendJson(response, 200, { status: "ok" });
 
     const suppliedKey = parseBearer(request.headers.authorization);
     if (!suppliedKey || !safeKeyEqual(suppliedKey, apiKey)) {
