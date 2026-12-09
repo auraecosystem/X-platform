@@ -35,7 +35,11 @@ test("X-platform relays authenticated speech audio and normalized events through
 
   gateway.on("connection", (upstream, request) => {
     observed.authorization = request.headers.authorization;
-    upstream.send(JSON.stringify({ type: "session.ready" }));
+    setTimeout(() => {
+      if (upstream.readyState === WebSocket.OPEN) {
+        upstream.send(JSON.stringify({ type: "session.ready" }));
+      }
+    }, 25);
     upstream.on("message", (data, isBinary) => {
       if (isBinary) {
         observed.audio = Buffer.from(data);
