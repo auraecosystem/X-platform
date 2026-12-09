@@ -37,7 +37,10 @@ test("speech session lifecycle is authenticated and hides owner identity", async
     const session = await created.json();
     assert.equal(session.model, validBody.model);
     assert.equal(session.state, "created");
+    assert.equal(typeof session.stream_token, "string");
+    assert.ok(session.stream_token.length >= 32);
     assert.equal("owner_id" in session, false);
+    assert.equal("stream_token_hash" in session, false);
 
     const fetched = await fetch(base + "/v1/speech/sessions/" + session.session_id, {
       headers: { authorization: "Bearer " + API_KEY }
