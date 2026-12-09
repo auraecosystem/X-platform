@@ -90,7 +90,23 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
           else client.close(1008, "unsupported control message");
         });
         upstream.on("message", (data, isBinary) => {
-          if (client.readyState === WebSocket.OPEN) client.send(data, { binary: isBinary });
+          if (client.readyState !== WebSocket.OPEN) return;
+          if (isBinary) {
+            client.send(data, { binary: true });
+            return;
+          }
+          try {
+            const event = JSON.parse(data.toString("utf8"));
+            if (["session.ready", "transcript.partial", "transcript.final", "turn.end", "session.closed"].includes(event.type)) {
+              event.session_id = sessionId;
+            }
+            if (["transcript.partial", "transcript.final", "turn.end"].includes(event.type) && !event.timestamp) {
+              event.timestamp = new Date().toISOString();
+            }
+            client.send(JSON.stringify(event));
+          } catch {
+            client.close(1011, "invalid provider event");
+          }
         });
         const cleanup = () => {
           clearTimeout(expiryTimer);
