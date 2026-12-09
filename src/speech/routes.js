@@ -48,9 +48,10 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
     const protocols = (request.headers["sec-websocket-protocol"] || "").split(",").map(value => value.trim());
     const streamTokenProtocol = protocols.find(value => value.startsWith("xplatform.token."));
     const streamToken = streamTokenProtocol?.slice("xplatform.token.".length);
+    const protocolValid = protocols[0] === "xplatform.speech.v1" && Boolean(streamToken);
     const sessionId = decodeURIComponent(match[1]);
     const session = sessionStore.get(sessionId, ownerFor(apiKey));
-    if (!session || !provider || !sessionStore.validateStreamToken(sessionId, streamToken)) {
+    if (!session || !provider || !protocolValid || !sessionStore.validateStreamToken(sessionId, streamToken)) {
       socket.write("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n");
       socket.destroy();
       return;
