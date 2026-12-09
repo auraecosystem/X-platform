@@ -183,6 +183,10 @@ components:
           type: string
           format: uri
           description: X-platform WebSocket URL; never a SageMaker endpoint URL.
+        stream_token:
+          type: string
+          minLength: 32
+          description: Session-scoped token returned only at creation; pass as the xplatform.token.<token> WebSocket subprotocol and never log or persist it.
         expires_at:
           type: string
           format: date-time
@@ -190,12 +194,21 @@ components:
           $ref: '#/components/schemas/AudioFormat'
     SpeechEvent:
       oneOf:
+        - $ref: '#/components/schemas/SessionReadyEvent'
         - $ref: '#/components/schemas/TranscriptEvent'
         - $ref: '#/components/schemas/TurnEndEvent'
         - $ref: '#/components/schemas/SessionClosedEvent'
         - $ref: '#/components/schemas/ErrorEvent'
       discriminator:
         propertyName: type
+    SessionReadyEvent:
+      type: object
+      required: [type, session_id]
+      properties:
+        type:
+          const: session.ready
+        session_id:
+          type: string
     TranscriptEvent:
       type: object
       required: [type, session_id, text, timestamp]
@@ -213,6 +226,8 @@ components:
           type: number
           minimum: 0
           maximum: 1
+        end_of_turn:
+          type: boolean
     TurnEndEvent:
       type: object
       required: [type, session_id, timestamp]

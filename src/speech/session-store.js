@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { validateSpeechSessionRequest } from "./contract.js";
 
 const TRANSITIONS = Object.freeze({
@@ -11,13 +11,14 @@ const TRANSITIONS = Object.freeze({
 });
 
 export class InMemorySpeechSessionStore {
-  constructor({ publicBaseUrl, now = () => Date.now(), idFactory = randomUUID } = {}) {
+  constructor({ publicBaseUrl, now = () => Date.now(), idFactory = randomUUID, tokenFactory = () => randomBytes(32).toString("base64url") } = {}) {
     if (!publicBaseUrl) throw new Error("publicBaseUrl is required");
     const url = new URL(publicBaseUrl);
     if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) throw new Error("publicBaseUrl must use HTTPS outside localhost");
     this.publicBaseUrl = url.toString().replace(/\/$/, "");
     this.now = now;
     this.idFactory = idFactory;
+    this.tokenFactory = tokenFactory;
     this.sessions = new Map();
   }
   create({ ownerId, request, ttlSeconds = 900, maxSessionsPerOwner = 5 }) {
@@ -31,17 +32,37 @@ export class InMemorySpeechSessionStore {
     if (active.length >= maxSessionsPerOwner) throw new Error("Speech session concurrency limit exceeded");
     const id = this.idFactory();
     if (this.sessions.has(id)) throw new Error("Speech session ID collision");
+    const streamToken = this.tokenFactory();
+    if (typeof streamToken !== "string" || streamToken.length < 32) throw new Error("Stream token generator returned an invalid token");
     const now = this.now();
     const expiresAt = new Date(now + ttlSeconds * 1000).toISOString();
     const streamUrl = this.publicBaseUrl.replace(/^https:/, "wss:") + "/v1/speech/sessions/" + encodeURIComponent(id) + "/stream";
-    const session = Object.freeze({ session_id: id, owner_id: ownerId, model: request.model, audio: Object.freeze({ ...request.audio }), state: "created", stream_url: streamUrl, expires_at: expiresAt, created_at: new Date(now).toISOString() });
+    const session = Object.freeze({
+      session_id: id,
+      owner_id: ownerId,
+      stream_token_hash: createHash("sha256").update(streamToken).digest("hex"),
+      model: request.model,
+      audio: Object.freeze({ ...request.audio }),
+      state: "created",
+      stream_url: streamUrl,
+      expires_at: expiresAt,
+      created_at: new Date(now).toISOString()
+    });
     this.sessions.set(id, session);
-    return session;
+    return Object.freeze({ ...session, stream_token: streamToken });
   }
   get(sessionId, ownerId) {
     this.expire();
     const session = this.sessions.get(sessionId);
     return session && session.owner_id === ownerId ? session : null;
+  }
+  validateStreamToken(sessionId, token) {
+    if (typeof token !== "string" || token.length < 32) return false;
+    const session = this.get(sessionId, this.sessions.get(sessionId)?.owner_id);
+    if (!session) return false;
+    const supplied = Buffer.from(createHash("sha256").update(token).digest("hex"), "hex");
+    const expected = Buffer.from(session.stream_token_hash, "hex");
+    return supplied.length === expected.length && timingSafeEqual(supplied, expected);
   }
   transition(sessionId, ownerId, nextState) {
     const current = this.get(sessionId, ownerId);
