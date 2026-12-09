@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { XApiError } from "./errors.js";
+import { attachSpeechRoutes } from "./speech/routes.js";
 
 function safeKeyEqual(left, right) {
   const a = createHash("sha256").update(String(left)).digest();
@@ -23,21 +24,22 @@ function parseBearer(header) {
   return match?.[1] || null;
 }
 
-export function createApiServer({ xApiClient, apiKey }) {
+export function createApiServer({ xApiClient, apiKey, speechSessionStore, speechProvider, speechTtlSeconds, speechMaxConcurrentSessions }) {
   if (!xApiClient || typeof xApiClient.get !== "function") throw new Error("xApiClient with get() is required");
   if (typeof apiKey !== "string" || apiKey.length < 32) throw new Error("X_PLATFORM_API_KEY must contain at least 32 characters");
 
-  return createServer(async (request, response) => {
-    if (request.method !== "GET") {
-      response.setHeader("allow", "GET");
-      return sendJson(response, 405, { error: { code: "method_not_allowed", message: "Only GET is supported" } });
-    }
-
+  const server = createServer(async (request, response) => {
     let url;
     try { url = new URL(request.url, "http://localhost"); }
     catch { return sendJson(response, 400, { error: { code: "bad_request", message: "Invalid request URL" } }); }
 
     if (url.pathname === "/health") return sendJson(response, 200, { status: "ok" });
+    if (await handleSpeechRequest(request, response, url)) return;
+
+    if (request.method !== "GET") {
+      response.setHeader("allow", "GET");
+      return sendJson(response, 405, { error: { code: "method_not_allowed", message: "Only GET is supported" } });
+    }
 
     const suppliedKey = parseBearer(request.headers.authorization);
     if (!suppliedKey || !safeKeyEqual(suppliedKey, apiKey)) {
@@ -88,4 +90,13 @@ export function createApiServer({ xApiClient, apiKey }) {
       return sendJson(response, 500, { error: { code: "internal_error", message: "Internal server error" } });
     }
   });
+
+  const handleSpeechRequest = attachSpeechRoutes(server, {
+    sessionStore: speechSessionStore,
+    provider: speechProvider,
+    apiKey,
+    ttlSeconds: speechTtlSeconds,
+    maxConcurrentSessions: speechMaxConcurrentSessions
+  });
+  return server;
 }
