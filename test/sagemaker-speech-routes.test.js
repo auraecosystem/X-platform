@@ -46,7 +46,9 @@ test("speech session lifecycle is authenticated and hides owner identity", async
       headers: { authorization: "Bearer " + API_KEY }
     });
     assert.equal(fetched.status, 200);
-    const fetchedSession = await fetched.json();\n    assert.equal(fetchedSession.session_id, session.session_id);\n    assert.equal("stream_token" in fetchedSession, false);
+    const fetchedSession = await fetched.json();
+    assert.equal(fetchedSession.session_id, session.session_id);
+    assert.equal("stream_token" in fetchedSession, false);
 
     const deleted = await fetch(base + "/v1/speech/sessions/" + session.session_id, {
       method: "DELETE",
