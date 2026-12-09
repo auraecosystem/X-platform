@@ -1,0 +1,447 @@
+# Gemini API & AI Studio Documentation
+
+> Official developer documentation for Google AI Studio, the Gemini API, and the Google GenAI SDKs.
+
+## How agents should use this documentation
+- **Canonical SDK:** Always use `google-genai` (`pip install google-genai` or `npm install @google/genai`). Never generate code using deprecated packages like `google-generativeai` or `@google/generative-ai`.
+- **API Choice:** Use the Interactions API (`client.interactions`) as the default across all workflows. `generateContent` is still supported for existing integrations, but is considered a legacy API.
+- **Markdown Pages:** Every documentation page is available as clean markdown by appending `.md` to the URL.
+- **Page Versions:** Pages labeled `(generateContent)` cover the legacy `generateContent` API, and pages labeled `(v1)` are the stable v1 API reference. Unlabeled pages cover the Interactions API and the v1beta API reference.
+
+## Agent setup & developer tooling
+- [Coding agent setup](https://aistudio.google.com/docs/coding-agents.md): Configure Cursor, Claude Code, Antigravity, and other coding assistants.
+- [Gemini skills repository](https://github.com/google-gemini/gemini-skills): Portable agent skills (`gemini-api-dev`, `gemini-live-api-dev`, `gemini-omni-flash-api`, `gemini-api-cli`) for coding assistants.
+- [Gemini API CLI (`gemini-api`)](https://aistudio.google.com/docs/cli.md): Stateless CLI to generate text and media, analyze files, and run managed agents from the shell (https://github.com/google-gemini/gemini-api-cli).
+- [Gemini API plugin](https://github.com/google-gemini/gemini-skills): Bundled plugin with skills, subagents, and hooks for Claude Code and Antigravity.
+- [Gemini Docs MCP server](https://gemini-api-docs-mcp.dev): Model Context Protocol server providing live documentation search (`npx add-mcp "https://gemini-api-docs-mcp.dev"`).
+
+## Get started
+- [Overview](https://aistudio.google.com/docs.md): Build apps and agents with Gemini, Gemini Decision 1, Nano Banana, Gemini Omni, and Lyria using the Gemini API documentation and reference.
+- [Overview (generateContent)](https://aistudio.google.com/docs.md?generate-content=true): Build apps and agents with Gemini, Gemini Decision 1, Nano Banana, Gemini Omni, and Lyria using the Gemini API documentation and reference.
+- [Get started](https://aistudio.google.com/docs/get-started.md): Get started with the Gemini API for Developers using the Interactions API
+- [Get started (generateContent)](https://aistudio.google.com/docs/get-started.md?generate-content=true): Get started with the Gemini API for Developers using generateContent
+- [API keys](https://aistudio.google.com/docs/api-key.md): Get your Gemini API key and start building in less than 5 minutes using the Interactions API.
+- [API keys (generateContent)](https://aistudio.google.com/docs/api-key.md?generate-content=true): Get your Gemini API key and start building in less than 5 minutes.
+- [Pricing](https://aistudio.google.com/docs/pricing.md): Gemini Developer API Pricing
+- [Coding agent setup](https://aistudio.google.com/docs/coding-agents.md): Use Gemini API skills, MCP tools, plugins, and machine-readable documentation to help your coding agent write accurate Gemini code.
+- [Agent setup prompt](https://aistudio.google.com/docs/agent-setup-prompt.md): Step-by-step setup instructions for AI coding agents to configure the Gemini API, MCP server, agent skills, machine-readable docs, and SDKs.
+- [API CLI](https://aistudio.google.com/docs/cli.md): Give coding agents, shell scripts, and CI pipelines a stateless CLI to generate text and media, analyze files, and run Gemini managed agents.
+
+## Models
+- [All models](https://aistudio.google.com/docs/models.md): Learn about all of Google's most advanced AI models
+- [Choosing a model](https://aistudio.google.com/docs/choosing-a-model.md): Compare Gemini models across reasoning depth, speed, cost, and modality to pick the right model for your workload.
+- [Gemini 4 Neon](https://aistudio.google.com/docs/whats-new-gemini-4-neon.md): Learn what's new in Gemini 4 Neon (gemini-4-neon), bringing frontier-level intelligence with fast end-to-end task completion across complex software engineering, knowledge work, and science workflows.
+- [Gemini 4 Neon (generateContent)](https://aistudio.google.com/docs/whats-new-gemini-4-neon.md?generate-content=true): Learn what's new in Gemini 4 Neon (gemini-4-neon), bringing frontier-level intelligence with fast end-to-end task completion across complex software engineering, knowledge work, and science workflows.
+- [Gemini 4 Carbon](https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md): Learn what's new in Gemini 4 Carbon (gemini-4-carbon), Google's latest Gemini 4 model featuring a 1M shared context window, long decode, pricing, and API migration guidance.
+- [Gemini 4 Carbon (generateContent)](https://aistudio.google.com/docs/whats-new-gemini-4-carbon.md?generate-content=true): Learn what's new in Gemini 4 Carbon (gemini-4-carbon), Google's latest Gemini 4 model featuring a 1M shared context window, long decode, pricing, and API migration guidance.
+- [Gemini 4 Hydrogen](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen.md): Learn what's new in Gemini 4 Hydrogen (gemini-4-hydrogen), bringing cutting-edge intelligence to everyone, with speed and efficiency for everyday coding and agentic workflows.
+- [Gemini 4 Hydrogen (generateContent)](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen.md?generate-content=true): Learn what's new in Gemini 4 Hydrogen (gemini-4-hydrogen), bringing cutting-edge intelligence to everyone, with speed and efficiency for everyday coding and agentic workflows.
+- [Latest Gemini models](https://aistudio.google.com/docs/latest-model.md): Compare the latest Gemini models across text, code, images, video, and audio, run a quickstart, and connect your coding agent.
+- [Latest Gemini models (generateContent)](https://aistudio.google.com/docs/latest-model.md?generate-content=true): Compare the latest Gemini models across text, code, images, video, and audio, run a quickstart, and connect your coding agent.
+- [What's new in Gemini 4 Argon](https://aistudio.google.com/docs/whats-new-gemini-4-argon.md): Reference for Gemini 4 Argon (gemini-4-argon), a deprecated Gemini 4 frontier reasoning model that routes to Gemini 4 Carbon starting December 15, 2026. Covers the 1M shared context window, long decode, pricing, and API details.
+- [What's new in Gemini 4 Argon (generateContent)](https://aistudio.google.com/docs/whats-new-gemini-4-argon.md?generate-content=true): Reference for Gemini 4 Argon (gemini-4-argon), a deprecated Gemini 4 frontier reasoning model that routes to Gemini 4 Carbon starting December 15, 2026. Covers the 1M shared context window, long decode, pricing, and API details.
+- [What's new in Gemini 3.8](https://aistudio.google.com/docs/whats-new-gemini-3.8.md): Learn about what's new in Gemini 3.8 Flash, including model capabilities, API changes, and migration guidance.
+- [What's new in Gemini 3.8 (generateContent)](https://aistudio.google.com/docs/whats-new-gemini-3.8.md?generate-content=true): Learn about what's new in Gemini 3.8 Flash, including model capabilities, API changes, and migration guidance.
+- [What's new in Gemini 3.6 and 3.5 Flash-Lite](https://aistudio.google.com/docs/whats-new-gemini-3.6.md): Learn about what's new in Gemini 3.6 Flash and Gemini 3.5 Flash-Lite, including model capabilities, API changes, and migration guidance.
+- [What's new in Gemini 3.6 and 3.5 Flash-Lite (generateContent)](https://aistudio.google.com/docs/whats-new-gemini-3.6.md?generate-content=true): Learn about what's new in Gemini 3.6 Flash and Gemini 3.5 Flash-Lite, including model capabilities, API changes, and migration guidance.
+- [What's new in Gemini 3.7](https://aistudio.google.com/docs/whats-new-gemini-3.7.md): Learn about what's new in Gemini 3.7 Flash, including model capabilities, API changes, and migration guidance.
+- [What's new in Gemini 3.7 (generateContent)](https://aistudio.google.com/docs/whats-new-gemini-3.7.md?generate-content=true): Learn about what's new in Gemini 3.7 Flash, including model capabilities, API changes, and migration guidance.
+- [What's new in Gemini 3.5](https://aistudio.google.com/docs/whats-new-gemini-3.5.md): Learn about the new features and migration guidance for Gemini 3.5 Flash.
+- [What's new in Gemini 3.5 (generateContent)](https://aistudio.google.com/docs/whats-new-gemini-3.5.md?generate-content=true): Learn about the new features and migration guidance for Gemini 3.5 Flash.
+- [Gemini 4 Live](https://aistudio.google.com/docs/models/gemini-4-live.md): Learn about Gemini 4 Live, our real-time multimodal audio model with configurable thinking levels, over 2,000 preset voices, and Proactive Video.
+- [Gemini 4 Live Translate](https://aistudio.google.com/docs/models/gemini-4-live-translate.md): Learn about Gemini 4 Live Translate, our real-time speech-to-speech translation model supporting over 70 languages and 2,000+ preset voices.
+- [Gemini 4 Neon specs](https://aistudio.google.com/docs/models/gemini-4-neon.md): Explore Gemini 4 Neon (gemini-4-neon), bringing frontier-level intelligence with fast end-to-end task completion across complex software engineering, knowledge work, and science workflows.
+- [Gemini 4 Hydrogen specs](https://aistudio.google.com/docs/models/gemini-4-hydrogen.md): Explore Gemini 4 Hydrogen (gemini-4-hydrogen), bringing cutting-edge intelligence to everyone, with speed and efficiency for everyday coding and agentic workflows.
+- [Gemini 4 Carbon specs](https://aistudio.google.com/docs/models/gemini-4-carbon.md): Explore Gemini 4 Carbon (gemini-4-carbon), Google's latest Gemini 4 model for coding, reasoning, science, and agents, featuring a 1M context window and long decode.
+- [Gemini 4 Argon](https://aistudio.google.com/docs/models/gemini-4-argon.md): Reference for Gemini 4 Argon (gemini-4-argon), a deprecated Gemini 4 frontier reasoning model that routes to Gemini 4 Carbon starting December 15, 2026.
+- [Gemini Nano Banana 2.1](https://aistudio.google.com/docs/models/gemini-nano-banana-2.1.md): Learn about Gemini Nano Banana 2.1 from Google
+- [Gemini 3.1 Flash image (Nano Banana 2)](https://aistudio.google.com/docs/models/gemini-3.1-flash-image.md): Learn about Gemini 3.1 Flash Image from Google
+- [Gemini 3.1 Pro preview](https://aistudio.google.com/docs/models/gemini-3.1-pro-preview.md): Learn about Gemini 3.1 Pro Preview from Google
+- [Gemini 3 Pro preview](https://aistudio.google.com/docs/models/gemini-3-pro-preview.md): Learn about Gemini 3 Pro Preview from Google
+- [Gemini 3 Pro image (Nano Banana Pro)](https://aistudio.google.com/docs/models/gemini-3-pro-image.md): Learn about Gemini 3 Pro Image from Google
+- [Gemini 3.8 Flash](https://aistudio.google.com/docs/models/gemini-3.8-flash.md): Learn about Gemini 3.8 Flash from Google
+- [Gemini 3.8 Flash TTS](https://aistudio.google.com/docs/models/gemini-3.8-flash-tts.md): Learn about the Gemini 3.8 Flash TTS model from Google, including when to use it and how to migrate from earlier TTS models.
+- [Gemini 3.8 Flash-Lite TTS](https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts.md): Learn about the Gemini 3.8 Flash-Lite TTS model from Google, including when to use it and how to migrate from earlier TTS models.
+- [Gemini 3.8 Live](https://aistudio.google.com/docs/models/gemini-3.8-live.md): Learn about Gemini 3.8 Live, our flagship low-latency audio-to-audio model for real-time multimodal dialogue.
+- [Gemini 3.8 Live Extended Thinking](https://aistudio.google.com/docs/models/gemini-3.8-live-extended-thinking.md): Learn about Gemini 3.8 Live Extended Thinking, our Live API model engineered for complex reasoning and asynchronous tool orchestration.
+- [Gemini 3.7 Flash](https://aistudio.google.com/docs/models/gemini-3.7-flash.md): Learn about Gemini 3.7 Flash from Google
+- [Gemini 3.6 Flash](https://aistudio.google.com/docs/models/gemini-3.6-flash.md): Learn about Gemini 3.6 Flash from Google
+- [Gemini 3.5 Flash](https://aistudio.google.com/docs/models/gemini-3.5-flash.md): Learn about Gemini 3.5 Flash from Google
+- [Gemini 3.5 Flash-Lite](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite.md): Learn about Gemini 3.5 Flash-Lite from Google
+- [Gemini Omni Flash](https://aistudio.google.com/docs/models/gemini-omni-flash.md): Learn about the Gemini Omni Flash video generation and editing model
+- [Genie 4](https://aistudio.google.com/docs/models/genie-4.md): Learn about Genie 4, Google's real-time interactive world generation model on the Interactions API.
+- [Gemini 3.5 Transcribe](https://aistudio.google.com/docs/models/gemini-3.5-transcribe.md): Learn about the Gemini 3.5 Transcribe model from Google
+- [Gemini 3.1 Flash Lite image (Nano Banana 2 Lite)](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image.md): Learn about Gemini 3.1 Flash Lite Image from Google
+- [Gemini 3.5 Live translate](https://aistudio.google.com/docs/models/gemini-3.5-live-translate-preview.md): Learn about the Gemini 3.5 Live Translate model from Google
+- [Gemini 3 Flash preview](https://aistudio.google.com/docs/models/gemini-3-flash-preview.md): Learn about Gemini 3 Flash Preview from Google
+- [Gemini 3.1 Flash TTS (text-to-speech) preview](https://aistudio.google.com/docs/models/gemini-3.1-flash-tts-preview.md): Learn about Gemini 3.1 Flash TTS Preview model from Google
+- [Veo 3.1 Lite preview](https://aistudio.google.com/docs/models/veo-3.1-lite-generate-preview.md): Learn about the Veo 3.1 video generation model from Google
+- [Gemini 3.1 Flash live preview](https://aistudio.google.com/docs/models/gemini-3.1-flash-live-preview.md): Learn about the Gemini 3.1 Flash Live Preview model from Google
+- [Gemini 3.1 Flash-Lite](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite.md): Learn about Gemini 3.1 Flash-Lite from Google
+- [Gemini 3.1 Flash-Lite preview](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-preview.md): Learn about Gemini 3.1 Flash-Lite preview from Google
+- [Gemini 2.5 Flash](https://aistudio.google.com/docs/models/gemini-2.5-flash.md): Learn about Gemini 2.5 Flash from Google
+- [Gemini 2.5 Flash preview](https://aistudio.google.com/docs/models/gemini-2.5-flash-preview-09-2025.md): Learn about Gemini 2.5 Flash Preview from Google
+- [Gemini 2.5 Flash image (Nano Banana)](https://aistudio.google.com/docs/models/gemini-2.5-flash-image.md): Learn about Gemini 2.5 Flash Image from Google
+- [Gemini 2.5 Flash live preview](https://aistudio.google.com/docs/models/gemini-2.5-flash-native-audio-preview-12-2025.md): Learn about Gemini 2.5 Flash Live from Google
+- [Gemini 2.5 Flash text-to-speech](https://aistudio.google.com/docs/models/gemini-2.5-flash-preview-tts.md): Learn about Gemini 2.5 Flash TTS from Google
+- [Gemini 2.5 Flash-Lite](https://aistudio.google.com/docs/models/gemini-2.5-flash-lite.md): Learn about Gemini 2.5 Flash-Lite from Google
+- [Gemini 2.5 Flash-Lite preview](https://aistudio.google.com/docs/models/gemini-2.5-flash-lite-preview-09-2025.md): Learn about Gemini 2.5 Flash-Lite Preview from Google
+- [Gemini 2.5 Pro](https://aistudio.google.com/docs/models/gemini-2.5-pro.md): Learn about Gemini 2.5 Pro from Google
+- [Gemini 2.5 Pro text-to-speech](https://aistudio.google.com/docs/models/gemini-2.5-pro-preview-tts.md): Learn about Gemini 2.5 Pro TTS from Google
+- [Gemini 2.5 computer use model](https://aistudio.google.com/docs/models/gemini-2.5-computer-use-preview-10-2025.md): Learn about the Gemini Computer Use model from Google
+- [Gemini 2.0 Flash](https://aistudio.google.com/docs/models/gemini-2.0-flash.md): Learn about Gemini 2.0 Flash from Google
+- [Gemini 2.0 Flash-Lite](https://aistudio.google.com/docs/models/gemini-2.0-flash-lite.md): Learn about Gemini 2.0 Flash-Lite from Google
+- [Imagen 4](https://aistudio.google.com/docs/models/imagen.md): Learn about Imagen 4 from Google
+- [Veo 3.1](https://aistudio.google.com/docs/models/veo-3.1-generate-preview.md): Learn about the Veo 3.1 video generation model from Google
+- [Veo 2.0](https://aistudio.google.com/docs/models/veo-2.0-generate-001.md): Learn about the Veo 2.0 video generation model from Google
+- [Gemini Embedding model](https://aistudio.google.com/docs/models/gemini-embedding-001.md): Learn about the Gemini Embedding model from Google
+- [Gemini Embedding 2 model](https://aistudio.google.com/docs/models/gemini-embedding-2.md): Learn about the Gemini Embedding 2 model from Google
+- [Gemini Embedding 2 preview model](https://aistudio.google.com/docs/models/gemini-embedding-2-preview.md): Learn about the Gemini Embedding 2 model from Google
+- [Gemini Decision 1](https://aistudio.google.com/docs/models/gemini-decision-1.md): Fast, calibrated multimodal yes/no, choice, and score decisions with zero output tokens.
+- [Gemini Robotics ER 2](https://aistudio.google.com/docs/models/gemini-robotics-er-2-preview.md): Learn about Gemini Robotics ER 2 from Google
+- [Gemini Robotics ER 2 streaming](https://aistudio.google.com/docs/models/gemini-robotics-er-2-streaming-preview.md): Learn about Gemini Robotics ER 2 Streaming from Google
+- [Gemini Robotics-ER 1.5](https://aistudio.google.com/docs/models/gemini-robotics-er-1.5-preview.md): Learn about Gemini Robotics Preview model from Google
+- [Gemini Robotics-ER 1.6](https://aistudio.google.com/docs/models/gemini-robotics-er-1.6-preview.md): Learn about Gemini Robotics Preview model from Google
+- [Deep Research Pro preview](https://aistudio.google.com/docs/models/deep-research-pro-preview-12-2025.md): Learn about Gemini Deep Research Pro preview model from Google
+- [Deep Research preview](https://aistudio.google.com/docs/models/deep-research-preview-04-2026.md): Learn about Gemini Deep Research preview model from Google
+- [Deep Research Max preview](https://aistudio.google.com/docs/models/deep-research-max-preview-04-2026.md): Learn about Gemini Deep Research Max preview model from Google
+- [Antigravity preview 05-2026](https://aistudio.google.com/docs/models/antigravity-preview-05-2026.md): Learn about Antigravity Agent preview model from Google
+- [Antigravity preview 09-2026](https://aistudio.google.com/docs/models/antigravity-preview-09-2026.md): Learn about Antigravity Agent preview model from Google
+- [Lyria RealTime experimental](https://aistudio.google.com/docs/models/lyria-realtime-exp.md): Learn about the Lyria RealTime experimental music generation model from Google
+- [Lyria 3.5](https://aistudio.google.com/docs/models/lyria-3.5.md): Learn about Lyria 3.5 from Google DeepMind
+- [Lyria 3 Clip preview](https://aistudio.google.com/docs/models/lyria-3-clip-preview.md): Learn about Lyria 3 Clip Preview from Google DeepMind
+- [Lyria 3 Pro preview](https://aistudio.google.com/docs/models/lyria-3-pro-preview.md): Learn about Lyria 3 Pro Preview from Google DeepMind
+- [Decisions](https://aistudio.google.com/docs/decisions-api.md): Answer typed yes/no, choice, and score questions about text, images, audio, video, and PDFs with the Gemini Decisions API.
+- [Nano Banana](https://aistudio.google.com/docs/image-generation.md): Get started generating images with the Gemini API using Nano Banana and Nano Banana Pro
+- [Nano Banana (generateContent)](https://aistudio.google.com/docs/image-generation.md?generate-content=true): Get started generating images with the Gemini API using Nano Banana and Nano Banana Pro
+- [Live](https://aistudio.google.com/docs/live-api.md): Enable low-latency, real-time voice and video interactions with the Live API.
+- [Live translate](https://aistudio.google.com/docs/live-api/live-translate.md): Perform low-latency, real-time speech-to-speech translation with Live API.
+- [Text-to-speech â Overview](https://aistudio.google.com/docs/speech-generation.md): Generate high-fidelity speech and multi-speaker audio with the Gemini API using gemini-3.8-flash-tts and gemini-3.8-flash-lite-tts.
+- [Text-to-speech â Overview (generateContent)](https://aistudio.google.com/docs/speech-generation.md?generate-content=true): Generate high-fidelity speech and multi-speaker audio with the Gemini API using gemini-3.8-flash-tts and gemini-3.8-flash-lite-tts.
+- [Text-to-speech â Voice design](https://aistudio.google.com/docs/voice-design.md): Create persistent custom vocal personas from natural-language descriptions with Gemini 3.8 TTS.
+- [Text-to-speech â Voice design (generateContent)](https://aistudio.google.com/docs/voice-design.md?generate-content=true): Create persistent custom vocal personas from natural-language descriptions with Gemini 3.8 TTS.
+- [Text-to-speech â Voice replication](https://aistudio.google.com/docs/voice-replication.md): Replicate a speaker's voice with persistent voice IDs or stateless client keys in the Gemini API.
+- [Text-to-speech â Voice replication (generateContent)](https://aistudio.google.com/docs/voice-replication.md?generate-content=true): Replicate a speaker's voice with persistent voice IDs or stateless client keys in the Gemini API.
+- [Text-to-speech â Voice remixing](https://aistudio.google.com/docs/voice-remixing.md): Edit and remix prebuilt or designed voices using natural-language instructions for Gemini 3.8 TTS models.
+- [Text-to-speech â Voice remixing (generateContent)](https://aistudio.google.com/docs/voice-remixing.md?generate-content=true): Edit and remix prebuilt or designed voices using natural-language instructions for Gemini 3.8 TTS models.
+- [Transcribe](https://aistudio.google.com/docs/transcribe.md): Get started transcribing audio with the Gemini 3.5 Transcribe model in the Gemini API
+- [Transcribe (generateContent)](https://aistudio.google.com/docs/transcribe.md?generate-content=true): Get started transcribing audio with the Gemini 3.5 Transcribe model in the Gemini API
+- [Embeddings](https://aistudio.google.com/docs/embeddings.md): Generate vector embeddings for semantic search and classification using Gemini.
+- [Lyria 3.5 â Lyria 3.5 & Lyria Clip](https://aistudio.google.com/docs/music-generation.md): Generate music with the Gemini API using Lyria 3 Clip and Lyria 3.5.
+- [Lyria 3.5 â Lyria 3.5 & Lyria Clip (generateContent)](https://aistudio.google.com/docs/music-generation.md?generate-content=true): Generate music with the Gemini API using Lyria 3 Clip and Lyria 3.5
+- [Lyria 3.5 â Lyria RealTime](https://aistudio.google.com/docs/realtime-music-generation.md): Get started building with Lyria RealTime's real-time, streaming music generation in the Gemini API
+- [Lyria 3.5 â Lyria prompt guide](https://aistudio.google.com/docs/lyria-prompt-guide.md): Guide to prompt engineering for music generation with Lyria 3.5 and Lyria RealTime in the Gemini API.
+- [Genie 4 â Overview](https://aistudio.google.com/docs/genie.md): Stream real-time, steerable 24 fps interactive worlds with synchronized 48 kHz stereo audio using Genie 4 on the Interactions API.
+- [Genie 4 â Prompt guide](https://aistudio.google.com/docs/genie-prompting.md): Design responsive, coherent interactive worlds in Google AI Studio and the Interactions API using five tested Genie 4 prompt and control patterns.
+- [Gemini Omni Flash](https://aistudio.google.com/docs/omni.md): Get started with Gemini Omni Flash for fast, conversational video generation and editing using the Interactions API.
+- [Robotics â Overview](https://aistudio.google.com/docs/robotics-overview.md): Overview of Gemini Robotics ER models and capabilities for building robotics applications.
+- [Robotics â Overview (generateContent)](https://aistudio.google.com/docs/robotics-overview.md?generate-content=true): Overview of Gemini Robotics ER models and capabilities for building robotics applications.
+- [Robotics â Spatial reasoning](https://aistudio.google.com/docs/robotics-spatial.md): Use Gemini Robotics ER for spatial reasoning tasks including object detection, tracking, and trajectory planning.
+- [Robotics â Spatial reasoning (generateContent)](https://aistudio.google.com/docs/robotics-spatial.md?generate-content=true): Use Gemini Robotics ER for spatial reasoning tasks including object detection, tracking, and trajectory planning.
+- [Robotics â Agentic vision](https://aistudio.google.com/docs/robotics-agentic.md): Use Gemini Robotics ER agentic capabilities including code execution, instrument reading, and image annotation.
+- [Robotics â Agentic vision (generateContent)](https://aistudio.google.com/docs/robotics-agentic.md?generate-content=true): Use Gemini Robotics ER agentic capabilities including code execution, instrument reading, and image annotation.
+- [Robotics â Task orchestration](https://aistudio.google.com/docs/robotics-orchestration.md): Orchestrate long-horizon robotics tasks by combining spatial reasoning with custom robot APIs.
+- [Robotics â Task orchestration (generateContent)](https://aistudio.google.com/docs/robotics-orchestration.md?generate-content=true): Orchestrate long-horizon robotics tasks by combining spatial reasoning with custom robot APIs.
+- [Robotics â With streaming](https://aistudio.google.com/docs/robotics-streaming.md): Use the Gemini Live API with Gemini Robotics ER 2 Streaming preview for real-time, bidirectional robot orchestration.
+- [Robotics â Video understanding](https://aistudio.google.com/docs/robotics-video-progress.md): Use Gemini Robotics ER 2 to track task progress and identify key moments in robot task videos.
+- [Robotics â Video understanding (generateContent)](https://aistudio.google.com/docs/robotics-video-progress.md?generate-content=true): Use Gemini Robotics ER 2 to track task progress and identify key moments in robot task videos.
+- [Veo](https://aistudio.google.com/docs/veo.md): Generate high-fidelity videos with native audio using Google's Veo 3.1 API.
+- [Imagen](https://aistudio.google.com/docs/imagen.md): Imagen models are shut down; migrate to Nano Banana for image generation.
+
+## Core capabilities
+- [Text](https://aistudio.google.com/docs/text-generation.md): Get started building text generation and multi-turn interaction apps with the Gemini API
+- [Text (generateContent)](https://aistudio.google.com/docs/text-generation.md?generate-content=true): Get started building chat and text generation apps with the Gemini API
+- [Image â Image understanding](https://aistudio.google.com/docs/image-understanding.md): Get started building with Gemini's multimodal capabilities in the Gemini API
+- [Image â Image understanding (generateContent)](https://aistudio.google.com/docs/image-understanding.md?generate-content=true): Get started building with Gemini's multimodal capabilities in the Gemini API
+- [Video â Video overview](https://aistudio.google.com/docs/video.md): Generate and edit videos in the Gemini API using Gemini Omni Flash.
+- [Video â Video understanding](https://aistudio.google.com/docs/video-understanding.md): Get started building with Gemini's multimodal capabilities in the Gemini API
+- [Video â Video understanding (generateContent)](https://aistudio.google.com/docs/video-understanding.md?generate-content=true): Get started building with Gemini's multimodal capabilities in the Gemini API
+- [Documents](https://aistudio.google.com/docs/document-processing.md): Process PDFs, Office documents, presentations, and spreadsheets with the Gemini API.
+- [Documents (generateContent)](https://aistudio.google.com/docs/document-processing.md?generate-content=true): Process PDFs, Office documents, presentations, and spreadsheets with the Gemini API.
+- [Speech and audio â Audio understanding](https://aistudio.google.com/docs/audio.md): Learn how to analyze audio input and generate text responses using the Gemini API.
+- [Speech and audio â Audio understanding (generateContent)](https://aistudio.google.com/docs/audio.md?generate-content=true): Learn how to analyze audio input and generate text responses using the Gemini API.
+- [Thinking â Thinking](https://aistudio.google.com/docs/thinking.md): Use thinking capabilities with the Gemini API
+- [Thinking â Thinking (generateContent)](https://aistudio.google.com/docs/thinking.md?generate-content=true): Learn how to use Gemini's reasoning and thinking process using the generateContent API.
+- [Thinking â Thought signatures](https://aistudio.google.com/docs/thought-signatures.md): Learn how the Interactions API handles thought signatures and model reasoning.
+- [Thinking â Thought signatures (generateContent)](https://aistudio.google.com/docs/thought-signatures.md?generate-content=true): Understand how Gemini thought signatures preserve reasoning context across multi-step interactions.
+- [Structured outputs](https://aistudio.google.com/docs/structured-output.md): Learn how to generate structured JSON output with the Gemini API.
+- [Structured outputs (generateContent)](https://aistudio.google.com/docs/structured-output.md?generate-content=true): Learn how to generate structured JSON output with the Gemini API.
+- [Function calling](https://aistudio.google.com/docs/function-calling.md): Get started using Function Calling with the Gemini API
+- [Function calling (generateContent)](https://aistudio.google.com/docs/function-calling.md?generate-content=true): Get started using Function Calling with the Gemini API
+- [Long context](https://aistudio.google.com/docs/long-context.md): Learn about how to get started building with long context (1 million context window) on Gemini.
+- [Long decode](https://aistudio.google.com/docs/long-decode.md): Use long decode with Gemini 4 models (gemini-4-carbon, gemini-4-argon, gemini-4-neon, and gemini-4-hydrogen) on the Interactions API to generate past 64K tokens up to the 1M-token context window with background execution or client-side continuation.
+- [Long decode (generateContent)](https://aistudio.google.com/docs/long-decode.md?generate-content=true): Use long decode with Gemini 4 models (gemini-4-carbon, gemini-4-argon, gemini-4-neon, and gemini-4-hydrogen) in generateContent and streamGenerateContent to generate up to the 1M-token unified context window across continuation hops.
+
+## Agents
+- [Overview](https://aistudio.google.com/docs/agents.md): Build agents that reason, write code, manage files, and browse the web with the Gemini API.
+- [Quickstart](https://aistudio.google.com/docs/managed-agents-quickstart.md): Quickstart guide for making your first call to the manage agents API.
+- [Antigravity agent](https://aistudio.google.com/docs/antigravity-agent.md): Use the Antigravity managed agent to perform multi-step tasks that require reasoning, file operations, and tool use.
+- [Building managed agents](https://aistudio.google.com/docs/custom-agents.md): How to create and use custom agents with managed agents in the Gemini API.
+- [Environments](https://aistudio.google.com/docs/agent-environment.md): Learn how to provision, configure, and manage remote sandbox environments in Gemini Managed Agents.
+- [Credentials](https://aistudio.google.com/docs/agent-credentials.md): Learn how to store and manage server-side credentials for managed agents, including bearer tokens, OAuth2 configurations, and environment variable secrets.
+- [Hooks](https://aistudio.google.com/docs/agent-hooks.md): Configure synchronous hooks inside remote sandboxes to intercept tool calls for security, formatting, and auditing.
+- [Deep Research agent](https://aistudio.google.com/docs/deep-research.md): Deep Research is an agent designed to perform complex, long-running context gathering and synthesis tasks.
+
+## Tools
+- [Overview](https://aistudio.google.com/docs/tools.md): Use tools with the Gemini API to extend the capabilities of Gemini models, enabling them to access real-time information and perform complex computational tasks.
+- [Google Search](https://aistudio.google.com/docs/google-search.md): Ground your model's responses in real-time information from Google Search to improve factual accuracy and provide citations.
+- [Google Search (generateContent)](https://aistudio.google.com/docs/google-search.md?generate-content=true): Ground your model's responses in real-time information from Google Search to improve factual accuracy and provide citations.
+- [Google Maps](https://aistudio.google.com/docs/maps-grounding.md): Ground your model's responses in rich, real-world data from Google Maps to provide factually accurate, location-aware answers
+- [Google Maps (generateContent)](https://aistudio.google.com/docs/maps-grounding.md?generate-content=true): Ground your model's responses in rich, real-world data from Google Maps to provide factually accurate, location-aware answers
+- [Code execution](https://aistudio.google.com/docs/code-execution.md): Learn how to use the Gemini API code execution feature.
+- [Code execution (generateContent)](https://aistudio.google.com/docs/code-execution.md?generate-content=true): Learn how to use the Gemini API code execution feature.
+- [URL context](https://aistudio.google.com/docs/url-context.md): Ground your model's responses in real-time information by providing URLs as context for more accurate and citation-backed answers.
+- [URL context (generateContent)](https://aistudio.google.com/docs/url-context.md?generate-content=true): Learn how to provide additional URL context to Gemini models using the generateContent API.
+- [Computer use](https://aistudio.google.com/docs/computer-use.md): Learn how to use the Gemini API computer use feature.
+- [Computer use (generateContent)](https://aistudio.google.com/docs/computer-use.md?generate-content=true): Learn how to use the Gemini API computer use feature.
+- [File search](https://aistudio.google.com/docs/file-search.md): Get started building RAG solutions with the File Search tool in the Gemini API
+- [File search (generateContent)](https://aistudio.google.com/docs/file-search.md?generate-content=true): Get started building RAG solutions with the File Search tool in the Gemini API
+- [Tool retrieval](https://aistudio.google.com/docs/tool-retrieval.md): Let Gemini search for and load tool schemas on demand so large tool libraries don't fill the context window.
+- [Combine tools and function calling](https://aistudio.google.com/docs/tool-combination.md): Learn how to maintain context and enable built-in and custom tool combinations in the Gemini API.
+- [Combine tools and function calling (generateContent)](https://aistudio.google.com/docs/tool-combination.md?generate-content=true): Learn how to maintain context and enable built-in and custom tool combinations in the Gemini API.
+
+## Live API
+- [Get started â Using GenAI SDK](https://aistudio.google.com/docs/live-api/get-started-sdk.md): Build real-time Live API applications using the Google GenAI SDK.
+- [Get started â Using WebSockets](https://aistudio.google.com/docs/live-api/get-started-websocket.md): Build bidirectional Live API applications directly using raw WebSockets.
+- [Capabilities](https://aistudio.google.com/docs/live-api/capabilities.md): Explore the capabilities and configuration options of the Gemini Live API.
+- [Thinking](https://aistudio.google.com/docs/live-api/thinking.md): Learn about Thinking in the Gemini Live API, including architectural differences, interaction status tracking, and non-blocking tools.
+- [Live transcription](https://aistudio.google.com/docs/live-api/live-transcribe.md): Low-latency, real-time speech-to-text transcription using the gemini-3.5-transcribe-live model.
+- [Tool use](https://aistudio.google.com/docs/live-api/tools.md): Use tools with the Gemini Live API to enable external actions in real time.
+- [Session management](https://aistudio.google.com/docs/live-api/session-management.md): Manage real-time persistent sessions and connection states in the Live API.
+- [Ephemeral tokens](https://aistudio.google.com/docs/live-api/ephemeral-tokens.md): Learn how to generate short-lived ephemeral tokens for client-side authentication in the Live API.
+- [Best practices](https://aistudio.google.com/docs/live-api/best-practices.md): Learn best practices to optimize your use of the Gemini Live API.
+
+## Optimization
+- [Overview](https://aistudio.google.com/docs/optimization.md): Learn about the different inference and optimization options from the Gemini API.
+- [Batch API](https://aistudio.google.com/docs/batch-api.md): Get started building with the Batch API
+- [Webhooks](https://aistudio.google.com/docs/webhooks.md): Learn how to use webhooks in the Gemini API.
+- [Webhooks (generateContent)](https://aistudio.google.com/docs/webhooks.md?generate-content=true): Learn how to use webhooks in the Gemini API.
+- [Flex inference](https://aistudio.google.com/docs/flex-inference.md): Learn how to optimize costs with the Flex inference tier in the Interactions API
+- [Flex inference (generateContent)](https://aistudio.google.com/docs/flex-inference.md?generate-content=true): Learn how to use Gemini Flex inference for latency-tolerant workloads at a reduced cost.
+- [Priority inference](https://aistudio.google.com/docs/priority-inference.md): Learn how to use Gemini Priority inference for business-critical workloads requiring lower latency.
+- [Priority inference (generateContent)](https://aistudio.google.com/docs/priority-inference.md?generate-content=true): Learn how to use Gemini Priority inference for business-critical workloads requiring lower latency.
+- [Context caching](https://aistudio.google.com/docs/caching.md): Reduce input token costs by up to 95% on Gemini 4 with implicit context caching and prompt-prefix engineering on the Interactions API.
+- [Context caching (generateContent)](https://aistudio.google.com/docs/caching.md?generate-content=true): Reduce input token costs by up to 95% on Gemini 4 with implicit caching or create explicit caches on Gemini 3 and Gemini 2.5 with generateContent.
+
+## Guides
+- [Interactions API](https://aistudio.google.com/docs/interactions-overview.md): The Interactions API is the simplest and recommended way to build with Gemini models and agents.
+- [Streaming](https://aistudio.google.com/docs/streaming.md): Learn how to stream responses, tool calls, thinking, and images in real time with the Interactions API.
+- [Background execution](https://aistudio.google.com/docs/background-execution.md): Run long-running background tasks and agents using background=true in the Interactions API.
+- [Mid-conversation system instructions](https://aistudio.google.com/docs/mid-conversation-instructions.md): Send new instructions and add or remove tools in the middle of a conversation with the Interactions API, without losing the prompt cache.
+- [File input â Input methods](https://aistudio.google.com/docs/file-input-methods.md): Get started building with Gemini's multimodal capabilities in the Gemini API
+- [File input â Input methods (generateContent)](https://aistudio.google.com/docs/file-input-methods.md?generate-content=true): Get started building with Gemini's multimodal capabilities in the Gemini API
+- [File input â Files API](https://aistudio.google.com/docs/files.md): Learn how to upload, manage, and process media files using the Gemini Interactions API.
+- [File input â Files API (generateContent)](https://aistudio.google.com/docs/files.md?generate-content=true): Learn how to upload, manage, and process media files using the Gemini generateContent API.
+- [OpenAI compatibility](https://aistudio.google.com/docs/openai.md): Call Gemini models directly using standard OpenAI SDKs and REST endpoints.
+- [Media resolution](https://aistudio.google.com/docs/media-resolution.md): Learn about how to use media resolutions with multimodal inputs in the Interactions API.
+- [Media resolution (generateContent)](https://aistudio.google.com/docs/media-resolution.md?generate-content=true): Learn about how to use media resolutions with multimodal inputs.
+- [Token counting](https://aistudio.google.com/docs/tokens.md): Understand and count tokens with the Gemini API
+- [Token counting (generateContent)](https://aistudio.google.com/docs/tokens.md?generate-content=true): Learn how Gemini models process tokens and how to count tokens in your API requests.
+- [Prompt engineering](https://aistudio.google.com/docs/prompting-strategies.md): Get started designing prompts for Gemini AI models.
+- [Logs â Get started with logs](https://aistudio.google.com/docs/logs-datasets.md): Learn how to configure project logging, view logs in AI Studio, and create shared datasets.
+- [Logs â Data logs and sharing](https://aistudio.google.com/docs/logs-policy.md): The policy for sharing your data logs for Gemini improvements.
+- [Safety â Safety settings](https://aistudio.google.com/docs/safety-settings.md): Configure content moderation filters and safety thresholds in the Gemini API.
+- [Safety â Safety settings (generateContent)](https://aistudio.google.com/docs/safety-settings.md?generate-content=true): Configure content moderation filters and safety thresholds in the Gemini API.
+- [Safety â Safety guidance](https://aistudio.google.com/docs/safety-guidance.md): Apply best practices for safety, fairness, and factuality in Gemini apps.
+- [Frameworks â LangChain & LangGraph](https://aistudio.google.com/docs/langgraph-example.md): Building LangGraph Agents with Gemini
+- [Frameworks â CrewAI](https://aistudio.google.com/docs/crewai-example.md): Building CrewAI Agents with Gemini
+- [Frameworks â LlamaIndex](https://aistudio.google.com/docs/llama-index.md): Building Research Agents with Gemini
+- [Frameworks â Vercel AI SDK](https://aistudio.google.com/docs/vercel-ai-sdk-example.md): Building apps with Gemini and the AI SDK by Vercel
+- [Frameworks â Temporal](https://aistudio.google.com/docs/temporal-example.md): Building durable AI agents with Gemini and Temporal
+
+## Google AI Studio
+- [Overview](https://aistudio.google.com/docs/ai-studio.md): Prototype prompts and agents, build and publish web and Android apps, and manage your Gemini API account in Google AI Studio.
+- [Playground quickstart](https://aistudio.google.com/docs/ai-studio-quickstart.md): Get started with prompt engineering and prototyping in Google AI Studio.
+- [Agents in AI Studio](https://aistudio.google.com/docs/aistudio-agents.md): Learn how to use Agents in AI Studio
+- [Build apps â Overview](https://aistudio.google.com/docs/aistudio-build-mode.md): Learn how to build full-stack applications using the vibe coding experience in Google AI Studio.
+- [Build apps â Full-stack web apps](https://aistudio.google.com/docs/aistudio-fullstack.md): Learn how to develop full-stack applications with server-side logic in Google AI Studio.
+- [Build apps â Android apps](https://aistudio.google.com/docs/aistudio-android.md): Learn how to build native Android apps with Kotlin and Jetpack Compose in Google AI Studio.
+- [Build apps â Publish your app](https://aistudio.google.com/docs/aistudio-deploying.md): Publish full-stack generative AI apps directly from Google AI Studio.
+- [Build apps â Custom domains](https://aistudio.google.com/docs/aistudio-custom-domains.md): Buy, connect, and manage custom domains for web apps published in Google AI Studio.
+- [Plans and access â Google AI plans](https://aistudio.google.com/docs/google-ai-plans.md): Use your Google AI subscription plan in Google AI Studio and claim monthly Gemini API credits directly in AI Studio.
+- [Plans and access â Google Workspace access](https://aistudio.google.com/docs/workspace.md): Access Google AI Studio and manage settings with a Workspace account.
+- [Troubleshoot AI Studio](https://aistudio.google.com/docs/troubleshoot-ai-studio.md): Diagnose and fix access errors, age and account verification blocks, quota issues, Build sharing errors, and Google Cloud IAM permissions in Google AI Studio.
+- [Try out LearnLM](https://aistudio.google.com/docs/learnlm.md): Use pedagogical learning capabilities with standard Gemini models in AI Studio.
+
+## Resources
+- [Release notes](https://aistudio.google.com/docs/changelog.md): Keep track of updates to the Gemini API
+- [Deprecations](https://aistudio.google.com/docs/deprecations.md): Keep track of deprecation schedules for Gemini models and features
+- [Libraries](https://aistudio.google.com/docs/libraries.md): Download and get started with the Gemini API Libraries + SDKs
+- [Migration â To GenAI SDK](https://aistudio.google.com/docs/migrate.md): Migrate existing applications to the unified Google Gen AI SDK.
+- [Migration â To Interactions API](https://aistudio.google.com/docs/migrate-to-interactions.md): Guide for migrating from generateContent to the Interactions API.
+- [Migration â Interactions breaking changes (May 2026)](https://aistudio.google.com/docs/interactions-breaking-changes-may-2026.md): Guide for migrating to upcoming breaking changes in the Interactions API, including the steps schema and response format changes.
+- [Rate limits](https://aistudio.google.com/docs/rate-limits.md): Understand request quotas, token limits, and rate limits for the Gemini API.
+- [Billing info](https://aistudio.google.com/docs/billing.md): Understand Gemini API billing tiers, pricing structures, and usage charges.
+- [Project and account verification](https://aistudio.google.com/docs/verification.md): Verify your Google Cloud project or Google Account with a mobile device to use the Gemini API free tier and Google AI Studio.
+- [API troubleshooting](https://aistudio.google.com/docs/troubleshooting.md): Diagnose and resolve common errors and API exceptions when using Gemini.
+- [API errors](https://aistudio.google.com/docs/api-errors.md): Reference for Interactions API error codes and response format
+- [API errors (generateContent)](https://aistudio.google.com/docs/api-errors.md?generate-content=true): Reference for generateContent API error codes and response format
+- [Partner and library integrations](https://aistudio.google.com/docs/partner-integration.md): Provide the Gemini API as an integration into your platform or library.
+- [Google Cloud Platform â Gemini Enterprise Agent Platform Gemini API](https://aistudio.google.com/docs/migrate-to-cloud.md): When developing generative AI solutions with Gemini, Google offers two API products: the Gemini Developer API and the Gemini platform API.
+- [Google Cloud Platform â OAuth authentication](https://aistudio.google.com/docs/oauth.md): Authenticate to the Gemini API securely using OAuth client credentials.
+
+## Policies
+- [Terms of service](https://aistudio.google.com/docs/terms.md)
+- [Additional Terms of Service archive](https://aistudio.google.com/docs/terms-archive/index.md)
+- [Available regions](https://aistudio.google.com/docs/available-regions.md): Check the supported regions and access rules for AI Studio and Gemini API.
+- [Abuse monitoring](https://aistudio.google.com/docs/usage-policies.md): Review Gemini API terms of service, usage policies, and abuse monitoring.
+- [Feedback information](https://aistudio.google.com/docs/feedback-policies.md): Review AI Studio feedback workflows, data usage, and evaluation policies.
+- [Documentation policy](https://aistudio.google.com/docs/documentation-policy.md): Review the content licenses, code sample licenses, and trademark disclaimers for Google AI Studio developer documentation.
+
+## API reference
+- [Overview](https://aistudio.google.com/api-reference.md): Unary REST, streaming, and WebSocket API reference for Gemini models and managed agents.
+- [API versions](https://aistudio.google.com/api-reference/api-versions.md): Understand the differences between the v1 and v1beta API versions of the Gemini API.
+
+## API reference â Core APIs
+- [Interactions API â Overview](https://aistudio.google.com/api-reference/interactions-api.md): The Gemini Interactions API allows developers to build generative AI applications using Gemini models.
+- [Interactions API â Overview (v1)](https://aistudio.google.com/api-reference/interactions-api.md?api-version=v1): The Gemini Interactions API allows developers to build generative AI applications using Gemini models.
+- [Interactions API â create](https://aistudio.google.com/api-reference/interactions-api/create-interaction.md): Creates a new interaction.
+- [Interactions API â create (v1)](https://aistudio.google.com/api-reference/interactions-api/create-interaction.md?api-version=v1): Creates a new interaction.
+- [Interactions API â cancel](https://aistudio.google.com/api-reference/interactions-api/cancel-interaction-by-id.md): Cancels an interaction by id.
+- [Interactions API â cancel (v1)](https://aistudio.google.com/api-reference/interactions-api/cancel-interaction-by-id.md?api-version=v1): Cancels an interaction by id.
+- [Interactions API â get](https://aistudio.google.com/api-reference/interactions-api/get-interaction-by-id.md): Retrieves the full details of a single interaction based on its `Interaction.id`.
+- [Interactions API â get (v1)](https://aistudio.google.com/api-reference/interactions-api/get-interaction-by-id.md?api-version=v1): Retrieves the full details of a single interaction based on its `Interaction.id`.
+- [Interactions API â delete](https://aistudio.google.com/api-reference/interactions-api/delete-interaction.md): Deletes the interaction by id.
+- [Interactions API â delete (v1)](https://aistudio.google.com/api-reference/interactions-api/delete-interaction.md?api-version=v1): Deletes the interaction by id.
+- [GenerateContent â Overview](https://aistudio.google.com/api-reference/generate-content.md): The Gemini API supports content generation with images, audio, code, tools, and more.
+- [GenerateContent â Overview (v1)](https://aistudio.google.com/api-reference/generate-content.md?api-version=v1): The Gemini API supports content generation with images, audio, code, tools, and more.
+- [GenerateContent â generateContent](https://aistudio.google.com/api-reference/generate-content/generate-content.md): Generates a model response given an input `GenerateContentRequest`.
+- [GenerateContent â generateContent (v1)](https://aistudio.google.com/api-reference/generate-content/generate-content.md?api-version=v1): Generates a model response given an input `GenerateContentRequest`.
+- [GenerateContent â streamGenerateContent](https://aistudio.google.com/api-reference/generate-content/stream-generate-content.md): Generates a [streamed response](/docs/text-generation#streaming-responses) from the model given an input `GenerateContentRequest`.
+- [GenerateContent â streamGenerateContent (v1)](https://aistudio.google.com/api-reference/generate-content/stream-generate-content.md?api-version=v1): Generates a [streamed response](/docs/text-generation#streaming-responses) from the model given an input `GenerateContentRequest`.
+- [GenerateContent â createToken](https://aistudio.google.com/api-reference/generate-content/create-token.md): Creates a token that can be used to constrain the behavior of a BidiGenerateContent session.
+
+## API reference â Real-time APIs
+- [Live API â Overview](https://aistudio.google.com/api-reference/live.md): Reference for the stateful, WebSockets-based Live API, including session configuration and the client and server messages it exchanges.
+- [Live API â Starting a Live session](https://aistudio.google.com/api-reference/live/bidi-generate-content.md): Opens a stateful WebSocket session for exchanging text, audio, and video with the model.
+- [Live Music API â Overview](https://aistudio.google.com/api-reference/live-music.md): Reference for the WebSockets-based Live Music API used for real-time music generation with Lyria RealTime.
+- [Live Music API â Starting a Live Music session](https://aistudio.google.com/api-reference/live-music/bidi-generate-music.md): Opens a WebSocket session that streams music generated in real time from your prompts and playback controls.
+
+## API reference â Agent APIs
+- [Agents â Overview](https://aistudio.google.com/api-reference/agents.md): Agents are systems that leverage Gemini models, a set of tools, and reasoning capabilities to perform complex, multi-step tasks and achieve specific goals.
+- [Agents â create](https://aistudio.google.com/api-reference/agents/create-agent.md): Creates a new Agent (Typed version for SDK).
+- [Agents â list](https://aistudio.google.com/api-reference/agents/list-agents.md): Lists all Agents.
+- [Agents â get](https://aistudio.google.com/api-reference/agents/get-agent.md): Gets a specific Agent.
+- [Agents â delete](https://aistudio.google.com/api-reference/agents/delete-agent.md): Deletes an Agent.
+- [Environments â Overview](https://aistudio.google.com/api-reference/environments.md): Environments provide isolated execution contexts for running agent code, tools, and services securely.
+- [Environments â create](https://aistudio.google.com/api-reference/environments/create-environment.md): Creates an environment.
+- [Environments â list](https://aistudio.google.com/api-reference/environments/list-environments.md): Lists environments.
+- [Environments â getEnvironmentFiles](https://aistudio.google.com/api-reference/environments/get-environment-files.md): Retrieves file metadata or directory contents from an environment's snapshot.
+- [Environments â get](https://aistudio.google.com/api-reference/environments/get-environment.md): Gets an environment.
+- [Environments â startEnvironmentFileUpload](https://aistudio.google.com/api-reference/environments/start-environment-file-upload.md): Starts a resumable upload session for a file in an environment workspace.
+- [Environments â delete](https://aistudio.google.com/api-reference/environments/delete-environment.md): Deletes an environment.
+- [Triggers â Overview](https://aistudio.google.com/api-reference/triggers.md): Triggers allow you to schedule agent executions on a cron schedule, enabling automated and recurring tasks.
+- [Triggers â create](https://aistudio.google.com/api-reference/triggers/create-trigger.md): Creates a new trigger that will invoke the specified agent on the given cron schedule.
+- [Triggers â runTrigger](https://aistudio.google.com/api-reference/triggers/run-trigger.md): Runs a trigger immediately.
+- [Triggers â list](https://aistudio.google.com/api-reference/triggers/list-triggers.md): Lists triggers for a project.
+- [Triggers â get](https://aistudio.google.com/api-reference/triggers/get-trigger.md): Gets details of a single trigger.
+- [Triggers â listTriggerExecutions](https://aistudio.google.com/api-reference/triggers/list-trigger-executions.md): Lists executions for a trigger.
+- [Triggers â update](https://aistudio.google.com/api-reference/triggers/update-trigger.md): Updates a trigger.
+- [Triggers â delete](https://aistudio.google.com/api-reference/triggers/delete-trigger.md): Deletes a trigger.
+- [Webhooks â Overview](https://aistudio.google.com/api-reference/webhooks.md): Webhooks allow the Gemini API to push real-time notifications to your server when asynchronous or Long-Running Operations (LROs) complete.
+- [Webhooks â create](https://aistudio.google.com/api-reference/webhooks/create-webhook.md): Creates a new Webhook.
+- [Webhooks â pingWebhook](https://aistudio.google.com/api-reference/webhooks/ping-webhook.md): Sends a ping event to a Webhook.
+- [Webhooks â rotateSigningSecret](https://aistudio.google.com/api-reference/webhooks/rotate-signing-secret.md): Generates a new signing secret for a Webhook.
+- [Webhooks â list](https://aistudio.google.com/api-reference/webhooks/list-webhooks.md): Lists all Webhooks.
+- [Webhooks â get](https://aistudio.google.com/api-reference/webhooks/get-webhook.md): Gets a specific Webhook.
+- [Webhooks â update](https://aistudio.google.com/api-reference/webhooks/update-webhook.md): Updates an existing Webhook.
+- [Webhooks â delete](https://aistudio.google.com/api-reference/webhooks/delete-webhook.md): Deletes a Webhook.
+- [Credentials â Overview](https://aistudio.google.com/api-reference/credentials.md): The Credentials API allows you to create, retrieve, update, list, and delete server-managed credentials (such as API keys, OAuth2 tokens, HTTP Bearer tokens, and environment variables) to authenticate tool calls and MCP servers.
+- [Credentials â create](https://aistudio.google.com/api-reference/credentials/create-credential.md): Creates a new credential.
+- [Credentials â list](https://aistudio.google.com/api-reference/credentials/list-credentials.md): Lists credentials.
+- [Credentials â get](https://aistudio.google.com/api-reference/credentials/get-credential.md): Gets a credential by ID.
+- [Credentials â update](https://aistudio.google.com/api-reference/credentials/update-credential.md): Updates a credential.
+- [Credentials â delete](https://aistudio.google.com/api-reference/credentials/delete-credential.md): Deletes a credential.
+
+## API reference â Platform APIs
+- [Files API â Overview](https://aistudio.google.com/api-reference/files.md): The Gemini API supports uploading media files separately from the prompt input, allowing your media to be reused across multiple requests and multiple prompts.
+- [Files API â Overview (v1)](https://aistudio.google.com/api-reference/files.md?api-version=v1): The Gemini API supports uploading media files separately from the prompt input, allowing your media to be reused across multiple requests and multiple prompts.
+- [Files API â get](https://aistudio.google.com/api-reference/files/get-file.md): Gets the metadata for the given `File`.
+- [Files API â get (v1)](https://aistudio.google.com/api-reference/files/get-file.md?api-version=v1): Gets the metadata for the given `File`.
+- [Files API â list](https://aistudio.google.com/api-reference/files/list-files.md): Lists the metadata for `File`s owned by the requesting project.
+- [Files API â list (v1)](https://aistudio.google.com/api-reference/files/list-files.md?api-version=v1): Lists the metadata for `File`s owned by the requesting project.
+- [Files API â delete](https://aistudio.google.com/api-reference/files/delete-file.md): Deletes the `File`.
+- [Files API â delete (v1)](https://aistudio.google.com/api-reference/files/delete-file.md?api-version=v1): Deletes the `File`.
+- [Files API â registerFiles](https://aistudio.google.com/api-reference/files/register-files.md): Registers a Google Cloud Storage files with FileService.
+- [Files API â registerFiles (v1)](https://aistudio.google.com/api-reference/files/register-files.md?api-version=v1): Registers a Google Cloud Storage files with FileService.
+- [Files API â create](https://aistudio.google.com/api-reference/files/create-file.md): Creates a `File`.
+- [Files API â create (v1)](https://aistudio.google.com/api-reference/files/create-file.md?api-version=v1): Creates a `File`.
+- [File Search stores â Overview](https://aistudio.google.com/api-reference/file-search/file-search-stores.md): The File Search API provides a hosted question answering service for building Retrieval Augmented Generation (RAG) systems using Google's infrastructure.
+- [File Search stores â Overview (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores.md?api-version=v1): The File Search API provides a hosted question answering service for building Retrieval Augmented Generation (RAG) systems using Google's infrastructure.
+- [File Search stores â create](https://aistudio.google.com/api-reference/file-search/file-search-stores/create-file-search-store.md): Creates an empty `FileSearchStore`.
+- [File Search stores â create (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores/create-file-search-store.md?api-version=v1): Creates an empty `FileSearchStore`.
+- [File Search stores â delete](https://aistudio.google.com/api-reference/file-search/file-search-stores/delete-file-search-store.md): Deletes a `FileSearchStore`.
+- [File Search stores â delete (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores/delete-file-search-store.md?api-version=v1): Deletes a `FileSearchStore`.
+- [File Search stores â get](https://aistudio.google.com/api-reference/file-search/file-search-stores/get-file-search-store.md): Gets information about a specific `FileSearchStore`.
+- [File Search stores â get (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores/get-file-search-store.md?api-version=v1): Gets information about a specific `FileSearchStore`.
+- [File Search stores â list](https://aistudio.google.com/api-reference/file-search/file-search-stores/list-file-search-stores.md): Lists all `FileSearchStores` owned by the user.
+- [File Search stores â list (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores/list-file-search-stores.md?api-version=v1): Lists all `FileSearchStores` owned by the user.
+- [File Search stores â importFile](https://aistudio.google.com/api-reference/file-search/file-search-stores/import-file.md): Imports a `File` from File Service to a `FileSearchStore`.
+- [File Search stores â importFile (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores/import-file.md?api-version=v1): Imports a `File` from File Service to a `FileSearchStore`.
+- [File Search stores â getFileSearchStoreOperation](https://aistudio.google.com/api-reference/file-search/file-search-stores/get-file-search-store-operation.md): Gets the latest state of a long-running operation.
+- [File Search stores â getFileSearchStoreOperation (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores/get-file-search-store-operation.md?api-version=v1): Gets the latest state of a long-running operation.
+- [File Search stores â getFileSearchStoreUploadOperation](https://aistudio.google.com/api-reference/file-search/file-search-stores/get-file-search-store-upload-operation.md): Gets the latest state of a long-running operation.
+- [File Search stores â getFileSearchStoreUploadOperation (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores/get-file-search-store-upload-operation.md?api-version=v1): Gets the latest state of a long-running operation.
+- [File Search stores â uploadToFileSearchStore](https://aistudio.google.com/api-reference/file-search/file-search-stores/upload-to-file-search-store.md): Uploads data to a FileSearchStore, preprocesses and chunks before storing it in a FileSearchStore Document.
+- [File Search stores â uploadToFileSearchStore (v1)](https://aistudio.google.com/api-reference/file-search/file-search-stores/upload-to-file-search-store.md?api-version=v1): Uploads data to a FileSearchStore, preprocesses and chunks before storing it in a FileSearchStore Document.
+- [File Search documents â Overview](https://aistudio.google.com/api-reference/file-search/documents.md): The File Search API references your raw source files, or documents, as temporary File objects.
+- [File Search documents â Overview (v1)](https://aistudio.google.com/api-reference/file-search/documents.md?api-version=v1): The File Search API references your raw source files, or documents, as temporary File objects.
+- [File Search documents â delete](https://aistudio.google.com/api-reference/file-search/documents/delete-document.md): Deletes a `Document`.
+- [File Search documents â delete (v1)](https://aistudio.google.com/api-reference/file-search/documents/delete-document.md?api-version=v1): Deletes a `Document`.
+- [File Search documents â get](https://aistudio.google.com/api-reference/file-search/documents/get-document.md): Gets information about a specific `Document`.
+- [File Search documents â get (v1)](https://aistudio.google.com/api-reference/file-search/documents/get-document.md?api-version=v1): Gets information about a specific `Document`.
+- [File Search documents â list](https://aistudio.google.com/api-reference/file-search/documents/list-documents.md): Lists all `Document`s in a `Corpus`.
+- [File Search documents â list (v1)](https://aistudio.google.com/api-reference/file-search/documents/list-documents.md?api-version=v1): Lists all `Document`s in a `Corpus`.
+- [Caching â Overview](https://aistudio.google.com/api-reference/caching.md): Context caching allows you to save and reuse precomputed input tokens that you wish to use repeatedly, for example when asking different questions about the same media file.
+- [Caching â create](https://aistudio.google.com/api-reference/caching/create-cached-content.md): Creates CachedContent resource.
+- [Caching â list](https://aistudio.google.com/api-reference/caching/list-cached-contents.md): Lists CachedContents.
+- [Caching â get](https://aistudio.google.com/api-reference/caching/get-cached-content.md): Reads CachedContent resource.
+- [Caching â update](https://aistudio.google.com/api-reference/caching/update-cached-content.md): Updates CachedContent resource (only expiration is updatable).
+- [Caching â delete](https://aistudio.google.com/api-reference/caching/delete-cached-content.md): Deletes CachedContent resource.
+- [Embeddings â Overview](https://aistudio.google.com/api-reference/embeddings.md): Embeddings are a numerical representation of text input that open up a number of unique use cases, such as clustering, similarity measurement and information retrieval.
+- [Embeddings â Overview (v1)](https://aistudio.google.com/api-reference/embeddings.md?api-version=v1): Embeddings are a numerical representation of text input that open up a number of unique use cases, such as clustering, similarity measurement and information retrieval.
+- [Embeddings â embedContent](https://aistudio.google.com/api-reference/embeddings/embed-content.md): Generates a text embedding vector from the input `Content` using the specified [Gemini Embedding model](/docs/models#specialized-task-models).
+- [Embeddings â embedContent (v1)](https://aistudio.google.com/api-reference/embeddings/embed-content.md?api-version=v1): Generates a text embedding vector from the input `Content` using the specified [Gemini Embedding model](/docs/models#specialized-task-models).
+- [Embeddings â batchEmbedContents](https://aistudio.google.com/api-reference/embeddings/batch-embed-contents.md): Generates multiple embedding vectors from the input `Content` which consists of a batch of strings represented as `EmbedContentRequest` objects.
+- [Embeddings â batchEmbedContents (v1)](https://aistudio.google.com/api-reference/embeddings/batch-embed-contents.md?api-version=v1): Generates multiple embedding vectors from the input `Content` which consists of a batch of strings represented as `EmbedContentRequest` objects.
+- [Embeddings â asyncBatchEmbedContent](https://aistudio.google.com/api-reference/embeddings/async-batch-embed-content.md): Enqueues a batch of `EmbedContent` requests for batch processing.
+- [Embeddings â asyncBatchEmbedContent (v1)](https://aistudio.google.com/api-reference/embeddings/async-batch-embed-content.md?api-version=v1): Enqueues a batch of `EmbedContent` requests for batch processing.
+- [Batch API â Overview](https://aistudio.google.com/api-reference/batch-api.md): The Gemini API supports batch APIs, which let you process multiple requests in a single call.
+- [Batch API â Overview (v1)](https://aistudio.google.com/api-reference/batch-api.md?api-version=v1): The Gemini API supports batch APIs, which let you process multiple requests in a single call.
+- [Batch API â batchGenerateContent](https://aistudio.google.com/api-reference/batch-api/batch-generate-content.md): Enqueues a batch of `GenerateContent` requests for batch processing.
+- [Batch API â batchGenerateContent (v1)](https://aistudio.google.com/api-reference/batch-api/batch-generate-content.md?api-version=v1): Enqueues a batch of `GenerateContent` requests for batch processing.
+- [Batch API â asyncBatchEmbedContent](https://aistudio.google.com/api-reference/batch-api/async-batch-embed-content.md): Enqueues a batch of `EmbedContent` requests for batch processing.
+- [Batch API â asyncBatchEmbedContent (v1)](https://aistudio.google.com/api-reference/batch-api/async-batch-embed-content.md?api-version=v1): Enqueues a batch of `EmbedContent` requests for batch processing.
+- [Batch API â get](https://aistudio.google.com/api-reference/batch-api/get-batch.md): Gets the latest state of a long-running operation.
+- [Batch API â get (v1)](https://aistudio.google.com/api-reference/batch-api/get-batch.md?api-version=v1): Gets the latest state of a long-running operation.
+- [Batch API â list](https://aistudio.google.com/api-reference/batch-api/list-batches.md): Lists operations that match the specified filter in the request.
+- [Batch API â list (v1)](https://aistudio.google.com/api-reference/batch-api/list-batches.md?api-version=v1): Lists operations that match the specified filter in the request.
+- [Batch API â cancel](https://aistudio.google.com/api-reference/batch-api/cancel-batch.md): Starts asynchronous cancellation on a long-running operation.
+- [Batch API â cancel (v1)](https://aistudio.google.com/api-reference/batch-api/cancel-batch.md?api-version=v1): Starts asynchronous cancellation on a long-running operation.
+- [Batch API â delete](https://aistudio.google.com/api-reference/batch-api/delete-batch.md): Deletes a long-running operation.
+- [Batch API â delete (v1)](https://aistudio.google.com/api-reference/batch-api/delete-batch.md?api-version=v1): Deletes a long-running operation.
+- [Batch API â update](https://aistudio.google.com/api-reference/batch-api/update-generate-content-batch.md): Updates a batch of GenerateContent requests for batch processing.
+- [Batch API â update (v1)](https://aistudio.google.com/api-reference/batch-api/update-generate-content-batch.md?api-version=v1): Updates a batch of GenerateContent requests for batch processing.
+- [Batch API â updateEmbedContentBatch](https://aistudio.google.com/api-reference/batch-api/update-embed-content-batch.md): Updates a batch of EmbedContent requests for batch processing.
+- [Batch API â updateEmbedContentBatch (v1)](https://aistudio.google.com/api-reference/batch-api/update-embed-content-batch.md?api-version=v1): Updates a batch of EmbedContent requests for batch processing.
+- [Tokens â Overview](https://aistudio.google.com/api-reference/tokens.md): For a detailed guide on counting tokens using the Gemini API, including how images, audio and video are counted, see the [Token counting guide](/docs/tokens) and accompanying [Cookbook recipe](https://colab.research.google.com/github/google-gemini/cookbook/blob/main/quickstarts/Counting_Tokens.ipynb).
+- [Tokens â Overview (v1)](https://aistudio.google.com/api-reference/tokens.md?api-version=v1): For a detailed guide on counting tokens using the Gemini API, including how images, audio and video are counted, see the [Token counting guide](/docs/tokens) and accompanying [Cookbook recipe](https://colab.research.google.com/github/google-gemini/cookbook/blob/main/quickstarts/Counting_Tokens.ipynb).
+- [Tokens â countTokens](https://aistudio.google.com/api-reference/tokens/count-tokens.md): Runs a model's tokenizer on input `Content` and returns the token count.
+- [Tokens â countTokens (v1)](https://aistudio.google.com/api-reference/tokens/count-tokens.md?api-version=v1): Runs a model's tokenizer on input `Content` and returns the token count.
+- [Voices â Overview](https://aistudio.google.com/api-reference/voices.md): The Voices API allows you to create custom voices from natural language prompts (Voice Design) or from reference audio and speaker consent recordings (Voice Replication), as well as list, retrieve, and manage custom and prebuilt voices for Text-to-Speech (TTS) synthesis.
+- [Voices â create](https://aistudio.google.com/api-reference/voices/create-voice.md): Creates a custom voice from a natural-language prompt (`VOICE_TYPE_PROMPTED`) or from reference and consent audio recordings (`VOICE_TYPE_REPLICATED`).
+- [Voices â list](https://aistudio.google.com/api-reference/voices/list-voices.md): Lists custom stored voices owned by the caller (ordered newest first) followed by prebuilt system voices from Google's voice catalog.
+- [Voices â get](https://aistudio.google.com/api-reference/voices/get-voice.md): Gets a custom stored voice (`store = true`) by resource name.
+- [Voices â delete](https://aistudio.google.com/api-reference/voices/delete-voice.md): Deletes a custom stored voice (`store = true`) by resource name.
+- [Model API â Overview](https://aistudio.google.com/api-reference/models.md): The models endpoint provides a way for you to programmatically list the available models, and retrieve extended metadata such as supported functionality and context window sizing.
+- [Model API â Overview (v1)](https://aistudio.google.com/api-reference/models.md?api-version=v1): The models endpoint provides a way for you to programmatically list the available models, and retrieve extended metadata such as supported functionality and context window sizing.
+- [Model API â get](https://aistudio.google.com/api-reference/models/get-model.md): Gets information about a specific `Model` such as its version number, token limits, [parameters](/docs/prompting-strategies#model-parameters) and other metadata.
+- [Model API â get (v1)](https://aistudio.google.com/api-reference/models/get-model.md?api-version=v1): Gets information about a specific `Model` such as its version number, token limits, [parameters](/docs/prompting-strategies#model-parameters) and other metadata.
+- [Model API â list](https://aistudio.google.com/api-reference/models/list-models.md): Lists the [`Model`s](/docs/models) available through the Gemini API.
+- [Model API â list (v1)](https://aistudio.google.com/api-reference/models/list-models.md?api-version=v1): Lists the [`Model`s](/docs/models) available through the Gemini API.
+- [Gemini Decisions API â Overview](https://aistudio.google.com/api-reference/decisions.md): The Decisions API evaluates a batch of structured decision questions against a shared input in a single request.
+- [Gemini Decisions API â create](https://aistudio.google.com/api-reference/decisions/create-decision.md): Evaluates a batch of structured decision questions against a shared input.
+- [All methods](https://aistudio.google.com/api-reference/all-methods.md): Every REST method in the Gemini API, grouped by reference page.
+
+## Optional
+- [Full documentation corpus (llms-full.txt)](https://aistudio.google.com/llms-full.txt): Complete concatenated documentation for context caching.
