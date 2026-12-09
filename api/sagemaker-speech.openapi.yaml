@@ -1,0 +1,293 @@
+openapi: 3.1.0
+info:
+  title: X-platform SageMaker Speech Sessions API
+  version: 1.0.0
+  summary: Stable application-facing speech session contract backed by configured SageMaker endpoints.
+  description: |
+    X-platform owns caller authentication and session management. It connects server-side to configured
+    SageMaker bidirectional HTTP/2 endpoints using AWS IAM/SigV4. Clients never receive AWS credentials
+    or SageMaker endpoint identifiers.
+servers:
+  - url: https://{host}
+    description: X-platform deployment
+    variables:
+      host:
+        default: api.example.invalid
+security:
+  - bearerAuth: []
+tags:
+  - name: Speech Sessions
+paths:
+  /v1/speech/sessions:
+    post:
+      tags: [Speech Sessions]
+      operationId: createSpeechSession
+      summary: Create an authenticated speech streaming session
+      description: |
+        Creates an application session. The selected model alias must be configured by the operator.
+        This operation does not create or deploy a SageMaker endpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSpeechSessionRequest'
+            examples:
+              realtimeAgent:
+                value:
+                  model: assemblyai-stt-3.7-realtime-agent
+                  audio:
+                    encoding: pcm_s16le
+                    channels: 1
+                    sample_rate_hz: 16000
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpeechSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /v1/speech/sessions/{session_id}:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [Speech Sessions]
+      operationId: getSpeechSession
+      summary: Get speech session state
+      responses:
+        '200':
+          description: Current session state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpeechSession'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Speech Sessions]
+      operationId: closeSpeechSession
+      summary: Terminate a speech session and release its upstream stream
+      responses:
+        '204':
+          description: Session closed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/speech/sessions/{session_id}/stream:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [Speech Sessions]
+      operationId: speechWebSocket
+      summary: WebSocket speech stream (protocol extension)
+      description: |
+        Upgrade this route to WebSocket. Client sends binary signed 16-bit little-endian PCM audio frames.
+        Client may send JSON control messages such as {"type":"audio.end"}. Server emits normalized JSON
+        events. This operation is documented with x-websocket because OpenAPI does not standardize WebSocket
+        handshakes or bidirectional message schemas.
+      x-websocket:
+        subprotocol: xplatform.speech.v1
+        clientMessages:
+          - name: audio.frame
+            contentType: application/octet-stream
+            description: Binary mono PCM frame; preserve frame order.
+          - name: audio.end
+            contentType: application/json
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type:
+                  const: audio.end
+        serverMessages:
+          - $ref: '#/components/schemas/SpeechEvent'
+      responses:
+        '101':
+          description: WebSocket protocol upgrade
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Session is not in a streamable state
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+  schemas:
+    CreateSpeechSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [model, audio]
+      properties:
+        model:
+          type: string
+          enum:
+            - assemblyai-stt-3.7-realtime-agent
+            - assemblyai-universal-3.6-pro-streaming
+        audio:
+          $ref: '#/components/schemas/AudioFormat'
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+          maxProperties: 16
+    AudioFormat:
+      type: object
+      additionalProperties: false
+      required: [encoding, channels, sample_rate_hz]
+      properties:
+        encoding:
+          const: pcm_s16le
+        channels:
+          const: 1
+        sample_rate_hz:
+          type: integer
+          minimum: 8000
+          maximum: 96000
+          description: Must be supported by the configured model endpoint.
+    SpeechSession:
+      type: object
+      required: [session_id, model, state, stream_url, expires_at]
+      properties:
+        session_id:
+          type: string
+        model:
+          type: string
+        state:
+          type: string
+          enum: [created, connecting, streaming, closing, closed, failed]
+        stream_url:
+          type: string
+          format: uri
+          description: X-platform WebSocket URL; never a SageMaker endpoint URL.
+        expires_at:
+          type: string
+          format: date-time
+        audio:
+          $ref: '#/components/schemas/AudioFormat'
+    SpeechEvent:
+      oneOf:
+        - $ref: '#/components/schemas/TranscriptEvent'
+        - $ref: '#/components/schemas/TurnEndEvent'
+        - $ref: '#/components/schemas/SessionClosedEvent'
+        - $ref: '#/components/schemas/ErrorEvent'
+      discriminator:
+        propertyName: type
+    TranscriptEvent:
+      type: object
+      required: [type, session_id, text, timestamp]
+      properties:
+        type:
+          enum: [transcript.partial, transcript.final]
+        session_id:
+          type: string
+        text:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+    TurnEndEvent:
+      type: object
+      required: [type, session_id, timestamp]
+      properties:
+        type:
+          const: turn.end
+        session_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    SessionClosedEvent:
+      type: object
+      required: [type, session_id, reason]
+      properties:
+        type:
+          const: session.closed
+        session_id:
+          type: string
+        reason:
+          type: string
+    ErrorEvent:
+      type: object
+      required: [type, code, message, retryable]
+      properties:
+        type:
+          const: error
+        code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            request_id:
+              type: string
+  responses:
+    BadRequest:
+      description: Invalid request or unsupported audio configuration
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: Missing or invalid X-platform authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    RateLimited:
+      description: Session or concurrency quota exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unavailable:
+      description: Configured SageMaker endpoint is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Session does not exist or is not visible to this caller
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
