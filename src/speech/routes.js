@@ -63,9 +63,21 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
       sessionStore.transition(sessionId, ownerId, "connecting");
       const upstream = await provider.connect(session);
       wss.handleUpgrade(request, socket, head, client => {
-        active.set(sessionId, { client, upstream });
+        const expiryDelay = Math.max(1, Date.parse(session.expires_at) - Date.now() - 1000);
+        const expiryTimer = setTimeout(() => {
+          if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify({ type: "error", code: "session_expired", message: "Speech session expired", retryable: false }));
+            client.close(1000, "session expired");
+          }
+          if (upstream.readyState === WebSocket.OPEN) upstream.close(1000, "session expired");
+          const current = sessionStore.get(sessionId, ownerId);
+          if (current && ["connecting", "streaming"].includes(current.state)) {
+            try { sessionStore.close(sessionId, ownerId); } catch {}
+          }
+        }, expiryDelay);
+        expiryTimer.unref?.();
+        active.set(sessionId, { client, upstream, expiryTimer });
         sessionStore.transition(sessionId, ownerId, "streaming");
-        client.send(JSON.stringify({ type: "session.ready", session_id: sessionId }));
         client.on("message", (data, isBinary) => {
           if (upstream.readyState !== WebSocket.OPEN) return;
           if (isBinary) {
@@ -85,6 +97,7 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
           if (client.readyState === WebSocket.OPEN) client.send(data, { binary: isBinary });
         });
         const cleanup = () => {
+          clearTimeout(expiryTimer);
           active.delete(sessionId);
           if (upstream.readyState === WebSocket.OPEN || upstream.readyState === WebSocket.CONNECTING) upstream.close();
           if (client.readyState === WebSocket.OPEN) client.close();
@@ -151,6 +164,7 @@ export function attachSpeechRoutes(server, { sessionStore, provider, apiKey, ttl
         }
         const pair = active.get(id);
         if (pair) {
+          clearTimeout(pair.expiryTimer);
           pair.client.close(1000, "session closed");
           pair.upstream.close(1000, "session closed");
           active.delete(id);
