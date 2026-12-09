@@ -39,6 +39,11 @@ See [`api/sagemaker-speech.openapi.yaml`](../../api/sagemaker-speech.openapi.yam
 - `DELETE /v1/speech/sessions/{session_id}`: terminate the session.
 - `wss://.../v1/speech/sessions/{session_id}/stream`: relay mono PCM frames and normalized JSON events.
 
+The create response returns a session-scoped `stream_token` once. Browser clients connect using the WebSocket
+subprotocols `xplatform.speech.v1` and `xplatform.token.<stream_token>`; this avoids requiring browser WebSocket
+support for arbitrary Authorization headers. The token is bound to one session, expires with that session, and
+must not be logged or persisted. The regular platform bearer key is still required for create/get/delete HTTP calls.
+
 The initial aliases are `assemblyai-stt-3.7-realtime-agent` and
 `assemblyai-universal-3.6-pro-streaming`. Audio is signed 16-bit little-endian mono PCM. The gateway enforces
 20-1000 ms frames and a configured sample rate between 8 kHz and 96 kHz; the model itself must support the
@@ -63,7 +68,7 @@ The gateway URL and token must be configured together. If they are absent, speec
 - Use a dedicated IAM role with least-privilege `sagemaker:InvokeEndpoint` permissions for only configured endpoints.
 - Configure endpoint aliases only on the server; never accept endpoint names from callers.
 - Enforce bounded WebSocket message sizes, concurrency limits and session expiry.
-- Never log raw audio, transcripts, bearer tokens or AWS credentials by default.
+- Never log raw audio, transcripts, bearer tokens, stream tokens or AWS credentials by default.
 - The current session store is in-memory and single-process; use a shared store before multi-instance deployment.
 - The current API key is a single application credential; introduce per-principal identity and authorization before multi-tenant production use.
 
