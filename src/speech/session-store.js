@@ -27,12 +27,14 @@ export class InMemorySpeechSessionStore {
     const validation = validateSpeechSessionRequest(request);
     if (!validation.valid) { const error = new Error("Invalid speech session request"); error.validationErrors = validation.errors; throw error; }
     this.expire();
-    const active = [...this.sessions.values()].filter(session => session.ownerId === ownerId && !["closed", "failed"].includes(session.state));
+    const active = [...this.sessions.values()].filter(session => session.owner_id === ownerId && !["closed", "failed"].includes(session.state));
     if (active.length >= maxSessionsPerOwner) throw new Error("Speech session concurrency limit exceeded");
     const id = this.idFactory();
-    const expiresAt = new Date(this.now() + ttlSeconds * 1000).toISOString();
+    if (this.sessions.has(id)) throw new Error("Speech session ID collision");
+    const now = this.now();
+    const expiresAt = new Date(now + ttlSeconds * 1000).toISOString();
     const streamUrl = this.publicBaseUrl.replace(/^https:/, "wss:") + "/v1/speech/sessions/" + encodeURIComponent(id) + "/stream";
-    const session = Object.freeze({ session_id: id, owner_id: ownerId, model: request.model, audio: { ...request.audio }, state: "created", stream_url: streamUrl, expires_at: expiresAt, created_at: new Date(this.now()).toISOString() });
+    const session = Object.freeze({ session_id: id, owner_id: ownerId, model: request.model, audio: Object.freeze({ ...request.audio }), state: "created", stream_url: streamUrl, expires_at: expiresAt, created_at: new Date(now).toISOString() });
     this.sessions.set(id, session);
     return session;
   }
@@ -52,14 +54,12 @@ export class InMemorySpeechSessionStore {
   close(sessionId, ownerId) {
     const current = this.get(sessionId, ownerId);
     if (!current) return null;
-    if (current.state === "closed") return current;
+    if (current.state === "closed" || current.state === "failed") return current;
     if (current.state !== "closing") this.transition(sessionId, ownerId, "closing");
     return this.transition(sessionId, ownerId, "closed");
   }
   expire() {
     const now = this.now();
-    for (const [id, session] of this.sessions) {
-      if (Date.parse(session.expires_at) <= now) this.sessions.delete(id);
-    }
+    for (const [id, session] of this.sessions) if (Date.parse(session.expires_at) <= now) this.sessions.delete(id);
   }
 }
