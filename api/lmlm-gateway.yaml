@@ -1,0 +1,2014 @@
+openapi: 3.1.0
+info:
+  title: AAI Chat Completions API
+  description: API for generating text with various language models.
+  version: 1.0.0
+servers:
+  - url: https://llm-gateway.assemblyai.com/v1
+    description: Production Server
+    x-fern-server-name: Production
+
+security:
+  - ApiKey: []
+
+paths:
+  /chat/completions:
+    post:
+      x-fern-sdk-group-name: LLM Gateway
+      x-fern-display-name: Chat completions
+      summary: Create a chat completion
+      description: "\n\n<Note>To use our EU server for LLM Gateway, replace `llm-gateway.assemblyai.com` with `llm-gateway.eu.assemblyai.com`.</Note>\n\nGenerates a response from a model given a prompt or a series of messages."
+      operationId: createChatCompletion
+      requestBody:
+        description: Request body for creating a chat completion.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LLMGatewayRequest"
+            examples:
+              messages_example:
+                summary: Chat with messages
+                value:
+                  model: "qwen3.5-4b-32k-fast"
+                  messages:
+                    - role: "user"
+                      content: "Hello, how are you?"
+                  max_tokens: 100
+                  temperature: 0.7
+              prompt_example:
+                summary: Simple prompt
+                value:
+                  model: "qwen3.5-4b-32k-fast"
+                  prompt: "Write a haiku about coding"
+                  max_tokens: 50
+                  temperature: 0.5
+              transcript_id_example:
+                summary: Inject a transcript by ID
+                value:
+                  model: "gemini-2.5-flash-lite"
+                  messages:
+                    - role: "user"
+                      content: "hi there"
+                    - role: "assistant"
+                      content: "Hi! How can I help?"
+                    - role: "user"
+                      content: "Here is a transcript: {{ transcript }}. Return the text verbatim."
+                  transcript_id: "065a71ac-dc3e-4e38-9374-e54c0bea564f"
+              structured_output_example:
+                summary: Structured output with JSON schema
+                value:
+                  model: "gemini-2.5-flash-lite"
+                  messages:
+                    - role: "system"
+                      content: "You are a helpful math tutor. Guide the user through the solution step by step."
+                    - role: "user"
+                      content: "how can I solve 8x + 7 = -23"
+                  response_format:
+                    type: "json_schema"
+                    json_schema:
+                      name: "math_reasoning"
+                      schema:
+                        type: "object"
+                        properties:
+                          steps:
+                            type: "array"
+                            items:
+                              type: "object"
+                              properties:
+                                explanation:
+                                  type: "string"
+                                output:
+                                  type: "string"
+                              required: ["explanation", "output"]
+                              additionalProperties: false
+                          final_answer:
+                            type: "string"
+                        required: ["steps", "final_answer"]
+                        additionalProperties: false
+                      strict: true
+              post_processing_example:
+                summary: JSON repair post-processing
+                value:
+                  model: "gemini-2.5-flash-lite"
+                  messages:
+                    - role: "user"
+                      content: "Extract the user name and return as JSON"
+                  post_processing_steps:
+                    - type: "json-repair"
+      responses:
+        "200":
+          description: Successful response containing the model's choices.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Response"
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /understanding:
+    post:
+      x-fern-sdk-group-name: LLM Gateway
+      x-fern-display-name: Speech Understanding
+      summary: Process speech understanding
+      description: "\n\n<Note>To use our EU server for LLM Gateway, replace `llm-gateway.assemblyai.com` with `llm-gateway.eu.assemblyai.com`.</Note>\n\nPerform various speech understanding tasks like [Translation](https://www.assemblyai.com/docs/speech-understanding/translation), [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification), and [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting)."
+      operationId: createSpeechUnderstanding
+      requestBody:
+        description: Request body for speech understanding tasks.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnderstandingRequest"
+            examples:
+              translation_example:
+                summary: Translation request
+                value:
+                  transcript_id: "12345"
+                  speech_understanding:
+                    request:
+                      translation:
+                        target_languages: ["es", "de"]
+                        formal: true
+                        match_original_utterance: true
+              speaker_identification_example:
+                summary: Speaker identification request with known_values
+                value:
+                  transcript_id: "12345"
+                  speech_understanding:
+                    request:
+                      speaker_identification:
+                        speaker_type: "role"
+                        known_values: ["interviewer", "candidate"]
+              speaker_identification_with_speakers_example:
+                summary: Speaker identification request with speakers metadata
+                value:
+                  transcript_id: "12345"
+                  speech_understanding:
+                    request:
+                      speaker_identification:
+                        speaker_type: "name"
+                        speakers:
+                          - name: "Michel Martin"
+                            description: "Hosts the program and interviews the guests"
+                            company: "NPR"
+                            title: "Host Morning Edition"
+                          - name: "Peter DeCarlo"
+                            description: "Answers questions from the interview"
+                            company: "Johns Hopkins University"
+                            title: "Professor and Vice Chair of Environmental Health and Engineering"
+              custom_formatting_example:
+                summary: Custom formatting request
+                value:
+                  transcript_id: "12345"
+                  speech_understanding:
+                    request:
+                      custom_formatting:
+                        date: "mm/dd/yyyy"
+                        phone_number: "(xxx)xxx-xxxx"
+                        email: "username@domain.com"
+      responses:
+        "200":
+          description: Successful response containing the speech understanding results.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/LLMGatewayTranslationResponse"
+                  - $ref: "#/components/schemas/LLMGatewaySpeakerIdentificationResponse"
+                  - $ref: "#/components/schemas/LLMGatewayCustomFormattingResponse"
+                  - $ref: "#/components/schemas/LLMGatewaySummarizationResponse"
+              examples:
+                complete_response:
+                  summary: Complete response example
+                  value:
+                    speech_understanding:
+                      request:
+                        translation:
+                          target_languages: ["es", "de"]
+                          formal: true
+                          match_original_utterance: true
+                        speaker_identification:
+                          speaker_type: "name"
+                          speakers:
+                            - name: "Michel Martin"
+                              description: "Hosts the program and interviews the guests"
+                              company: "NPR"
+                              title: "Host Morning Edition"
+                            - name: "Peter DeCarlo"
+                              description: "Answers questions from the interview"
+                              company: "Johns Hopkins University"
+                              title: "Professor and Vice Chair of Environmental Health and Engineering"
+                        custom_formatting:
+                          date: "mm/dd/yyyy"
+                          phone_number: "(xxx)xxx-xxxx"
+                          email: "username@domain.com"
+                        summarization:
+                          summary_type: "bullets"
+                      response:
+                        summarization:
+                          status: "success"
+                          effort: "low"
+                          summary:
+                            - start: 0
+                              end: 1000
+                              bullets:
+                                - "Host introduces Dr Peter DeCarlo"
+                                - "Asks for a quick intro"
+                            - start: 1050
+                              end: 3500
+                              bullets:
+                                - "Identifies key issues with the climate"
+                        translation:
+                          status: "success"
+                        speaker_identification:
+                          mapping:
+                            "A": "Michel Martin"
+                            "B": "Peter DeCarlo"
+                          status: "success"
+                        custom_formatting:
+                          status: "success"
+                          mapping:
+                            "2024-12-25": "12/25/2024"
+                            "555-1234-5678": "(555)123-45678"
+                          formatted_text: "Call me at (555)123-45678 on 12/25/2024"
+                          formatted_utterances:
+                            - confidence: 0.92
+                              start: 0
+                              end: 2500
+                              text: "Hi, I'm the interviewer. Call me at (555)123-45678 on 12/25/2024"
+                              speaker: "interviewer"
+                            - confidence: 0.95
+                              start: 2500
+                              end: 5000
+                              text: "Thanks! I'll reach out then."
+                              speaker: "candidate"
+                    translated_texts:
+                      es: "Hola, soy el entrevistador. Llámame al cinco cinco cinco uno dos tres cuatro cinco seis siete ocho el veinticinco de diciembre de dos mil veinticuatro. ¡Gracias! Me pondré en contacto entonces."
+                      de: "Hallo, ich bin der Interviewer. Rufen Sie mich an unter fünf fünf fünf eins zwei drei vier fünf sechs sieben acht am fünfundzwanzigsten Dezember zweitausendvierundzwanzig. Danke! Ich werde mich dann melden."
+                    utterances:
+                      - confidence: 0.92
+                        start: 0
+                        end: 2500
+                        text: "Hi, I'm the interviewer. Call me at five five five one two three four five six seven eight on December twenty fifth twenty twenty four"
+                        speaker: "interviewer"
+                        translated_texts:
+                          es: "Hola, soy el entrevistador. Llámame al cinco cinco cinco uno dos tres cuatro cinco seis siete ocho el veinticinco de diciembre de dos mil veinticuatro"
+                          de: "Hallo, ich bin der Interviewer. Rufen Sie mich an unter fünf fünf fünf eins zwei drei vier fünf sechs sieben acht am fünfundzwanzigsten Dezember zweitausendvierundzwanzig"
+                      - confidence: 0.95
+                        start: 2500
+                        end: 5000
+                        text: "Thanks! I'll reach out then."
+                        speaker: "candidate"
+                        translated_texts:
+                          es: "¡Gracias! Me pondré en contacto entonces."
+                          de: "Danke! Ich werde mich dann melden."
+                    words: []
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /models:
+    get:
+      x-fern-sdk-group-name: LLM Gateway
+      x-fern-display-name: List available models
+      summary: List available models
+      description: "\n\n<Note>To use our EU server for LLM Gateway, replace `llm-gateway.assemblyai.com` with `llm-gateway.eu.assemblyai.com`.</Note>\n\nReturns the list of models available through LLM Gateway, including the supported parameters, context length, pricing, regional availability, and benchmark performance of each model. See [Choose a model](https://www.assemblyai.com/docs/llm-gateway/choose-a-model) for how to use the performance data. This endpoint doesn't require authentication."
+      operationId: listAvailableModels
+      security: []
+      responses:
+        "200":
+          description: Successful response containing the list of available models.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAvailableModelsResponse"
+              examples:
+                models_example:
+                  summary: List of available models
+                  value:
+                    data:
+                      - id: "qwen3.5-4b-32k-fast"
+                        name: "Qwen3.5 4B Fast"
+                        description: ""
+                        creator: "Qwen"
+                        context_length: 32768
+                        supported_parameters:
+                          - "max_tokens"
+                          - "temperature"
+                          - "stream"
+                        default_parameters:
+                          temperature: null
+                          top_p: null
+                          frequency_penalty: null
+                        top_provider:
+                          is_moderated: false
+                          context_length: 32768
+                          max_completion_tokens: 8192
+                        pricing:
+                          global:
+                            prompt: 0.1
+                            completions: 0.5
+                        retirement_date: 0
+                        available_regions: ["us", "eu"]
+                        providers:
+                          - id: "assemblyai"
+                            name: "AssemblyAI"
+                        default_provider:
+                          id: "assemblyai"
+                          name: "AssemblyAI"
+                        date_added: null
+                        performance:
+                          status: "beta"
+                          data:
+                            - model: "qwen3.5-4b-32k-fast"
+                              reasoning_effort: "default"
+                              bucket: "30s"
+                              quality_score: 74
+                              total_cost_usd: 0.006874
+                              cost_per_quality: 0.00009289
+                              hourly_prompt_tokens: 13717
+                              hourly_completion_tokens: 2911
+                              cost_per_hour_usd: 0.00262
+                              latency:
+                                n: 100
+                                min: 0.14
+                                max: 0.675
+                                mean: 0.33
+                                p50: 0.28
+                                p95: 0.573
+                              tokens_per_second: 186.145
+                              ttft:
+                                n: 50
+                                min: 0.058
+                                max: 0.325
+                                mean: 0.138
+                                p50: 0.108
+                                p95: 0.322
+                              task_quality:
+                                dictation: 81
+                                information_extraction: 80
+                                summarization: 76
+                                text_correction: 62
+                              task_cost_usd:
+                                dictation: 0.002237
+                                information_extraction: 0.001633
+                                summarization: 0.001248
+                                text_correction: 0.001756
+                              task_cost_per_quality:
+                                dictation: 0.00006904
+                                information_extraction: 0.0001021
+                                summarization: 0.00008211
+                                text_correction: 0.0001416
+                              task_cost_per_hour_usd:
+                                dictation: 0.002114
+                                information_extraction: 0.002742
+                                summarization: 0.002768
+                                text_correction: 0.003383
+                      - id: "claude-sonnet-4-6"
+                        name: "Sonnet 4.6"
+                        description: ""
+                        creator: "Claude"
+                        context_length: 200000
+                        supported_parameters:
+                          - "max_tokens"
+                          - "temperature"
+                          - "tools"
+                          - "tool_choice"
+                          - "response_format"
+                          - "stream"
+                        default_parameters:
+                          temperature: null
+                          top_p: null
+                          frequency_penalty: null
+                        top_provider:
+                          is_moderated: false
+                          context_length: 200000
+                          max_completion_tokens: 128000
+                        pricing:
+                          global:
+                            prompt: 3
+                            completions: 15
+                            input_cache_read: 0.3
+                            input_cache_write: 3.75
+                            input_cache_write_1h: 6
+                          regional_increase_percent: 0.1
+                        retirement_date: 0
+                        available_regions: ["us", "eu", "global"]
+                      - id: "gemini-2.5-flash-lite"
+                        name: "Gemini 2.5 Flash Lite"
+                        description: ""
+                        creator: "Google"
+                        context_length: 1048576
+                        supported_parameters:
+                          - "max_tokens"
+                          - "response_format"
+                          - "temperature"
+                          - "tools"
+                          - "tool_choice"
+                          - "stream"
+                        default_parameters:
+                          temperature: null
+                          top_p: null
+                          frequency_penalty: null
+                        top_provider:
+                          is_moderated: false
+                          context_length: 1048576
+                          max_completion_tokens: 65535
+                        pricing:
+                          global:
+                            prompt: 0.1
+                            completions: 0.4
+                            input_cache_read: 0.01
+                          regional_increase_percent: 0.1
+                        retirement_date: 0
+                        available_regions: ["us", "eu", "global"]
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /prompts:
+    post:
+      x-fern-sdk-group-name: LLM Gateway
+      x-fern-display-name: Create a saved prompt
+      summary: Create a saved prompt
+      description: "\n\n<Note>To use our EU server for LLM Gateway, replace `llm-gateway.assemblyai.com` with `llm-gateway.eu.assemblyai.com`.</Note>\n\nStores a prompt under a name so it can be used later by passing `aai_prompt` to [Create a chat completion](https://www.assemblyai.com/docs/llm-gateway/api-reference/create-chat-completion). Names are unique per account. See [Saved prompts](https://www.assemblyai.com/docs/llm-gateway/saved-prompts) for the full guide."
+      operationId: createSavedPrompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSavedPromptRequest"
+            examples:
+              create_example:
+                summary: Save a call summary prompt
+                value:
+                  name: call-summary
+                  prompt: '{"model": "gemini-2.5-flash-lite", "max_tokens": 500, "messages": [{"role": "system", "content": "You summarize calls for {{ team }}."}, {"role": "user", "content": "Summarize this call: {{ transcript }}"}]}'
+      responses:
+        "201":
+          description: The saved prompt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedPrompt"
+        "400":
+          description: The name or prompt is invalid. `metadata.errors` lists each problem.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Your account already has a prompt with this name.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /prompts/{name}:
+    get:
+      x-fern-sdk-group-name: LLM Gateway
+      x-fern-display-name: Get a saved prompt
+      summary: Get a saved prompt
+      description: "\n\n<Note>To use our EU server for LLM Gateway, replace `llm-gateway.assemblyai.com` with `llm-gateway.eu.assemblyai.com`.</Note>\n\nReturns one of your account's saved prompts."
+      operationId: getSavedPrompt
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: The name of the saved prompt.
+          schema:
+            type: string
+            maxLength: 128
+            pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          example: call-summary
+      responses:
+        "200":
+          description: The saved prompt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedPrompt"
+        "404":
+          description: Your account has no prompt with this name.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      x-fern-sdk-group-name: LLM Gateway
+      x-fern-display-name: Update a saved prompt
+      summary: Update a saved prompt
+      description: "\n\n<Note>To use our EU server for LLM Gateway, replace `llm-gateway.assemblyai.com` with `llm-gateway.eu.assemblyai.com`.</Note>\n\nReplaces the prompt stored under this name. The name can't be changed."
+      operationId: updateSavedPrompt
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: The name of the saved prompt.
+          schema:
+            type: string
+            maxLength: 128
+            pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          example: call-summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSavedPromptRequest"
+      responses:
+        "200":
+          description: The updated saved prompt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedPrompt"
+        "400":
+          description: The prompt is invalid. `metadata.errors` lists each problem.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Your account has no prompt with this name.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      x-fern-sdk-group-name: LLM Gateway
+      x-fern-display-name: Delete a saved prompt
+      summary: Delete a saved prompt
+      description: "\n\n<Note>To use our EU server for LLM Gateway, replace `llm-gateway.assemblyai.com` with `llm-gateway.eu.assemblyai.com`.</Note>\n\nDeletes one of your account's saved prompts."
+      operationId: deleteSavedPrompt
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: The name of the saved prompt.
+          schema:
+            type: string
+            maxLength: 128
+            pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          example: call-summary
+      responses:
+        "204":
+          description: The prompt was deleted.
+        "404":
+          description: Your account has no prompt with this name.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /decisions:
+    post:
+      x-fern-sdk-group-name: LLM Gateway
+      x-fern-display-name: Create a decision
+      summary: Create a decision
+      description: "Answers a list of typed questions about one input. Each answer carries a probability instead of generated text. Available on the US server only. See [Decisions](https://www.assemblyai.com/docs/llm-gateway/decisions) for the full guide."
+      operationId: createDecision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionRequest"
+            examples:
+              decision_example:
+                summary: Check a support call
+                value:
+                  model: gpt-6-luna
+                  input: "Agent: Thanks for calling Northwind Internet, this is Priya. Can I get your account number?\nCustomer: Sure, it's 4471-2209.\nAgent: Thanks. And can you confirm the address on the account?\nCustomer: 18 Harbor Lane. My internet has dropped three times today and I work from home.\nAgent: I'm sorry about that. There's an outage in your area. A technician is already on it, and it should be fixed by 5 PM.\nCustomer: Okay, that's fine. Thanks for letting me know."
+                  questions:
+                    - type: predicate
+                      name: confirmed_account_details
+                      instructions: "Did the agent ask the caller to confirm their account details?"
+                    - type: choice
+                      name: call_outcome
+                      instructions: "How did the call end?"
+                      choices:
+                        - value: resolved
+                          description: "The issue was fixed or fully answered on the call"
+                        - value: follow_up
+                          description: "The customer was told the issue will be fixed later"
+                        - value: escalated
+                          description: "The call was transferred or escalated"
+                    - type: score
+                      name: customer_sentiment
+                      instructions: "How did the customer feel at the end of the call?"
+                      levels:
+                        - label: negative
+                          description: "Upset or frustrated"
+                        - label: neutral
+                          description: "Neither upset nor pleased"
+                        - label: positive
+                          description: "Satisfied or thankful"
+      responses:
+        "200":
+          description: One answer per question, in request order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionResponse"
+        "400":
+          description: The request is invalid, or the model's provider needs an opt-in your account hasn't accepted. `metadata.errors` lists each problem.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    # Request Schemas
+    LLMGatewayRequest:
+      type: object
+      description: The main request body for the chat completions endpoint.
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+          description: A list of messages comprising the conversation so far.
+        prompt:
+          type: string
+          description: A simple string prompt. The API will automatically convert this into a user message.
+        transcript_id:
+          type: string
+          description: >
+            Optional. The ID of an AssemblyAI transcript whose text replaces the first `{{ transcript }}`
+            tag in the prompt. See [Inject a transcript by ID](https://www.assemblyai.com/docs/llm-gateway/chat-completions#inject-a-transcript-by-id)
+            for substitution rules and edge cases.
+          examples: ["065a71ac-dc3e-4e38-9374-e54c0bea564f"]
+        aai_prompt:
+          type: string
+          description: >
+            Optional. The name of one of your account's saved prompts. The stored prompt replaces this request,
+            so the other request fields are ignored, except `transcript_id` and
+            `prompt_replacements`. Returns `404` if your account has no prompt with this name.
+            See [Saved prompts](https://www.assemblyai.com/docs/llm-gateway/saved-prompts).
+          examples: ["call-summary"]
+        prompt_replacements:
+          type: object
+          additionalProperties:
+            type: string
+          description: >
+            Optional. Requires `aai_prompt`. Replaces each `{{ key }}` tag in the stored prompt with its value.
+            The key `transcript` is reserved: it's filled from `transcript_id`, and sending it returns `400`.
+            See [Saved prompts](https://www.assemblyai.com/docs/llm-gateway/saved-prompts#fill-in-tags).
+          examples:
+            - team: Support
+        model:
+          type: string
+          description: The ID of the model to use for this request. Required unless `aai_prompt` is set, in which case the model comes from the saved prompt. See [LLM Gateway Overview](https://www.assemblyai.com/docs/llm-gateway/quickstart#available-models) for available models.
+          examples: ["claude-sonnet-4-5-20250929"]
+        model_region:
+          type: string
+          enum: [global]
+          description: >
+            Optional. Routes the request to the provider's global (non-region) endpoints
+            for lower-cost processing. The only accepted value is `global`; omit this field
+            for default in-region processing. Currently live for Anthropic Claude models,
+            with Google Gemini 3 series coming soon.
+          examples: ["global"]
+        max_tokens:
+          type: integer
+          minimum: 1
+          default: 1000
+          description: The maximum number of tokens to generate in the completion. Default is 1000.
+        temperature:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 2.0
+          description: Controls randomness. Lower values produce more deterministic results.
+        reasoning_effort:
+          type: string
+          description: >
+            Optional. How much the model reasons before it answers, for models that support it, for example
+            `none`, `low` or `high`. A lower setting is usually faster and cheaper. See
+            [Choose a model](https://www.assemblyai.com/docs/llm-gateway/choose-a-model#reasoning-effort) for the
+            settings each model was benchmarked with.
+          examples: ["low"]
+        stream:
+          type: boolean
+          default: false
+          description: When true, responses are streamed as server-sent events (SSE). Supported on OpenAI models only.
+        tools:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tool"
+          description: A list of tools the model may call.
+        tool_choice:
+          $ref: "#/components/schemas/ToolChoice"
+        response_format:
+          $ref: "#/components/schemas/ResponseFormat"
+          description: Specifies the format of the model's response. Use this to constrain the model to output valid JSON matching a schema. Supported by OpenAI (GPT-4.1, GPT-5.x), Gemini, and Claude models. Not supported by gpt-oss models.
+        fallbacks:
+          type: array
+          items:
+            $ref: "#/components/schemas/FallbackObject"
+          description: An array of fallback objects. Each object must include a `model` and can optionally override any field from the original request. If the primary model fails, the LLM Gateway tries each fallback in order until one succeeds. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback) for more details.
+        fallback_config:
+          $ref: "#/components/schemas/FallbackConfig"
+          description: Configuration for fallback behavior, including retry and depth settings. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback) for more details.
+        service_tier:
+          type: string
+          enum: [auto, default, priority, fast, ultrafast]
+          description: The processing tier to request. `auto` is the same as `default`, and `priority` the same as `fast`. If the model doesn't offer the tier, the request steps down to the fastest tier it does offer. Fallbacks use this value and can't set their own. See [Service tiers](https://www.assemblyai.com/docs/llm-gateway/service-tiers).
+        post_processing_steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostProcessingStep"
+          description: >
+            An ordered list of post-processing steps to apply to the model's response after generation.
+            Currently supports `json-repair`, which automatically fixes malformed JSON in
+            LLM Gateway content responses.
+            See [Post-processing](https://www.assemblyai.com/docs/llm-gateway/structured-outputs#post-processing) for details.
+    # Saved prompt schemas
+    CreateSavedPromptRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 128
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          description: A name for the prompt, unique within your account. Up to 128 characters, starting with a letter or number and containing only letters, numbers, `.`, `_` and `-`.
+          examples: ["call-summary"]
+        prompt:
+          type: string
+          description: >
+            The prompt, as a JSON string of a chat completions request body. It's validated the way a
+            chat completions request is, and can be up to 50 KiB. Use `{{ tag }}` placeholders in message
+            content to fill in values per request with `prompt_replacements`.
+      required:
+        - name
+        - prompt
+
+    UpdateSavedPromptRequest:
+      type: object
+      properties:
+        prompt:
+          type: string
+          description: The new prompt, as a JSON string of a chat completions request body. It's validated the way a chat completions request is, and can be up to 50 KiB.
+      required:
+        - prompt
+
+    SavedPrompt:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the prompt.
+        prompt:
+          type: string
+          description: The prompt, as a JSON string of a chat completions request body.
+        created_at:
+          type: string
+          format: date-time
+          description: When the prompt was created.
+        updated_at:
+          type: string
+          format: date-time
+          description: When the prompt was last updated.
+      required:
+        - name
+        - prompt
+        - created_at
+        - updated_at
+
+    Message:
+      oneOf:
+        - $ref: "#/components/schemas/UserAssistantSystemMessage"
+        - $ref: "#/components/schemas/ToolMessage"
+      discriminator:
+        propertyName: role
+        mapping:
+          user: "#/components/schemas/UserAssistantSystemMessage"
+          assistant: "#/components/schemas/UserAssistantSystemMessage"
+          system: "#/components/schemas/UserAssistantSystemMessage"
+          tool: "#/components/schemas/ToolMessage"
+
+    UserAssistantSystemMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant, system]
+        content:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                $ref: "#/components/schemas/ContentPart"
+          description: The content of the message. Can be a string or an array of content parts (for user messages).
+        name:
+          type: string
+          description: An optional name for the participant.
+      required:
+        - role
+        - content
+
+    ToolMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [tool]
+        content:
+          type: string
+          description: The result of the tool call.
+        tool_call_id:
+          type: string
+          description: The ID of the tool call that this message is responding to.
+      required:
+        - role
+        - content
+        - tool_call_id
+
+    ContentPart:
+      description: Currently only supports text content parts.
+      $ref: "#/components/schemas/TextContent"
+
+    TextContent:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [text]
+        text:
+          type: string
+      required:
+        - type
+        - text
+
+    Tool:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [function]
+        function:
+          $ref: "#/components/schemas/FunctionDescription"
+      required:
+        - type
+        - function
+
+    FunctionDescription:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the function to be called.
+        description:
+          type: string
+          description: A description of what the function does.
+        parameters:
+          type: object
+          description: A JSON Schema object describing the parameters the function accepts.
+          additionalProperties: true
+      required:
+        - name
+        - parameters
+
+    ToolChoice:
+      oneOf:
+        - type: string
+          enum: [none, auto]
+        - type: object
+          properties:
+            type:
+              type: string
+              enum: [function]
+            function:
+              type: object
+              properties:
+                name:
+                  type: string
+              required:
+                - name
+          required:
+            - type
+            - function
+      description: Controls which (if any) function is called by the model.
+
+    ResponseFormat:
+      type: object
+      description: Specifies the format of the model's response. Use `json_schema` type to constrain the model to output valid JSON matching a schema.
+      properties:
+        type:
+          type: string
+          enum: [json_schema]
+          description: The type of response format. Use `json_schema` for structured outputs.
+        json_schema:
+          $ref: "#/components/schemas/JsonSchemaConfig"
+          description: The JSON schema configuration object.
+      required:
+        - type
+        - json_schema
+
+    JsonSchemaConfig:
+      type: object
+      description: Configuration for JSON schema-based structured outputs.
+      properties:
+        name:
+          type: string
+          description: A name for the schema. Used for identification purposes.
+        schema:
+          type: object
+          description: A valid JSON Schema object that defines the structure of the expected response.
+          additionalProperties: true
+        strict:
+          type: boolean
+          description: When `true`, the model will strictly adhere to the schema. Recommended for reliable parsing.
+          default: false
+      required:
+        - name
+        - schema
+
+    FallbackObject:
+      type: object
+      description: A fallback model configuration. Each object must include a `model` and can optionally override any field from the original request. Fields not specified in the fallback inherit the values from the original request. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback) for more details.
+      properties:
+        model:
+          type: string
+          description: The fallback model to use. See [LLM Gateway Overview](https://www.assemblyai.com/docs/llm-gateway/quickstart#available-models) for available models.
+          examples: ["claude-sonnet-4-6"]
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+          description: Override the messages for the fallback request.
+        max_tokens:
+          type: integer
+          minimum: 1
+          description: Override the maximum number of tokens to generate in the fallback completion.
+        temperature:
+          type: number
+          format: float
+          minimum: 0.0
+          maximum: 2.0
+          description: Override the temperature for the fallback request.
+      additionalProperties: true
+      required:
+        - model
+
+    FallbackConfig:
+      type: object
+      description: Configuration for fallback behavior. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback) for more details.
+      properties:
+        retry:
+          type: boolean
+          default: true
+          description: Whether to automatically retry the request once after 500ms on failure. Defaults to `true`.
+        depth:
+          type: integer
+          minimum: 1
+          maximum: 2
+          default: 1
+          description: The maximum number of fallbacks to traverse. Defaults to `1`, with a maximum of `2`.
+
+    PostProcessingStep:
+      type: object
+      description: A single post-processing operation to apply to the model's response.
+      properties:
+        type:
+          type: string
+          enum: [json-repair]
+          description: The type of post-processing to apply. Currently `json-repair` is supported.
+      required:
+        - type
+
+    # Response Schemas
+    Response:
+      type: object
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Choice"
+        request:
+          type: object
+          description: A copy of the original request, excluding `prompt` and `messages`.
+          properties:
+            model:
+              type: string
+            max_tokens:
+              type: integer
+            temperature:
+              type: number
+            tools:
+              type: array
+              items:
+                $ref: "#/components/schemas/Tool"
+            tool_choice:
+              $ref: "#/components/schemas/ToolChoice"
+        usage:
+          $ref: "#/components/schemas/Usage"
+        http_status_code:
+          type: integer
+          description: The HTTP status code of the response
+          example: 200
+        service_tier:
+          type: string
+          description: The tier that served the request, and the tier it's billed at. Echoes your value when it was served as requested. Omitted when the request didn't set `service_tier`.
+        response_time:
+          type: integer
+          description: The response time in nanoseconds
+          example: 275510459
+        llm_status_code:
+          type: integer
+          description: The status code from the LLM provider
+          example: 200
+
+    Choice:
+      type: object
+      properties:
+        message:
+          $ref: "#/components/schemas/ResponseMessage"
+        finish_reason:
+          type: string
+          description: The reason the model stopped generating tokens.
+          examples: ["stop"]
+
+    ResponseMessage:
+      type: object
+      properties:
+        role:
+          type: string
+        content:
+          type: string
+          nullable: true
+          description: "The text content of the model's response. Null or empty when the model is only emitting tool_calls."
+        tool_calls:
+          type: array
+          items:
+            $ref: "#/components/schemas/FunctionToolCall"
+
+    FunctionToolCall:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [function]
+        function:
+          $ref: "#/components/schemas/FunctionCall"
+      required:
+        - id
+        - type
+        - function
+
+    FunctionCall:
+      type: object
+      properties:
+        name:
+          type: string
+        arguments:
+          type: string
+          description: The arguments to call the function with, as a JSON-formatted string.
+      required:
+        - name
+        - arguments
+
+    Usage:
+      type: object
+      properties:
+        input_tokens:
+          type: integer
+        output_tokens:
+          type: integer
+        total_tokens:
+          type: integer
+      required:
+        - input_tokens
+        - output_tokens
+        - total_tokens
+
+    # Understanding Request/Response Schemas
+    UnderstandingRequest:
+      type: object
+      properties:
+        transcript_id:
+          type: string
+          description: The ID of the transcript to process.
+        speech_understanding:
+          type: object
+          description: "The speech understanding task to perform. Supports [Translation](https://www.assemblyai.com/docs/speech-understanding/translation), [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification), and [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting). Click into the request object below to see the available options."
+          properties:
+            request:
+              oneOf:
+                - $ref: "#/components/schemas/TranslationRequestBody"
+                - $ref: "#/components/schemas/SpeakerIdentificationRequestBody"
+                - $ref: "#/components/schemas/CustomFormattingRequestBody"
+                - $ref: "#/components/schemas/SummarizationRequestBody"
+                - $ref: "#/components/schemas/ActionItemsRequestBody"
+          required:
+            - request
+      required:
+        - transcript_id
+        - speech_understanding
+
+    TranslationRequestBody:
+      type: object
+      description: Request body for [Translation](https://www.assemblyai.com/docs/speech-understanding/translation).
+      properties:
+        translation:
+          type: object
+          properties:
+            target_languages:
+              type: array
+              items:
+                type: string
+              description: List of target language codes (e.g., `["es", "de"]`). See [Translation](https://www.assemblyai.com/docs/speech-understanding/translation) for supported languages.
+            formal:
+              type: boolean
+              description: Use formal language style. See [Translation](https://www.assemblyai.com/docs/speech-understanding/translation) for more details.
+              default: true
+            match_original_utterance:
+              type: boolean
+              description: When enabled with Speaker Labels, returns translated text in the utterances array. Each utterance will include a `translated_texts` key containing translations for each target language.
+              default: false
+          required:
+            - target_languages
+      required:
+        - translation
+
+    SpeakerIdentificationRequestBody:
+      type: object
+      description: Request body for [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification).
+      properties:
+        speaker_identification:
+          type: object
+          properties:
+            speaker_type:
+              type: string
+              enum: [role, name]
+              description: Type of speaker identification. See [Speaker Identification](https://www.assemblyai.com/docs/speech-understanding/speaker-identification) for details on each type.
+            known_values:
+              type: array
+              items:
+                type: string
+              description: Required if speaker_type is "role". Each value must be 35 characters or less.
+            speakers:
+              type: array
+              description: An array of speaker objects with metadata to improve identification accuracy. Each object should include a `role` or `name` (depending on `speaker_type`) and an optional `description` to help the model identify the speaker. You can also include any additional custom properties (e.g., `company`, `title`) to provide more context. Use this as an alternative to `known_values` when you want to provide additional context about each speaker.
+              items:
+                type: object
+                properties:
+                  role:
+                    type: string
+                    description: The role of the speaker. Required when `speaker_type` is "role".
+                  name:
+                    type: string
+                    description: The name of the speaker. Required when `speaker_type` is "name".
+                  description:
+                    type: string
+                    description: A description of the speaker to help the model identify them based on conversational context.
+                additionalProperties: true
+          required:
+            - speaker_type
+      required:
+        - speaker_identification
+
+    CustomFormattingRequestBody:
+      type: object
+      description: Request body for [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting).
+      properties:
+        custom_formatting:
+          type: object
+          properties:
+            date:
+              type: string
+              description: Date format pattern (e.g., `"mm/dd/yyyy"`). See [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting) for more details.
+            phone_number:
+              type: string
+              description: Phone number format pattern (e.g., `"(xxx)xxx-xxxx"`). See [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting) for more details.
+            email:
+              type: string
+              description: Email format pattern (e.g., `"username@domain.com"`). See [Custom Formatting](https://www.assemblyai.com/docs/speech-understanding/custom-formatting) for more details.
+      required:
+        - custom_formatting
+
+    SummarizationRequestBody:
+      type: object
+      description: Request body for [Summarization](https://www.assemblyai.com/docs/speech-understanding/summarization).
+      properties:
+        summarization:
+          type: object
+          properties:
+            summary_type:
+              type: string
+              enum: [ paragraph, bullets ]
+              description: Type of summary. Bullets returns short bullet point style summaries, paragraph is generally more verbose and detailed.
+            effort:
+              type: string
+              enum: [ low, medium ]
+          required:
+            - summary_type
+      required:
+        - summarization
+
+    ActionItemsRequestBody:
+      type: object
+      description: Request body for [Action Items](https://www.assemblyai.com/docs/speech-understanding/action-items).
+      properties:
+        action_items:
+          type: object
+          properties:
+            include_decisions:
+              type: bool
+              description: Option to include decision making in action items.
+            effort:
+              type: string
+              enum: [ low, medium ]
+      required:
+        - action_items
+
+    LLMGatewayTranslationResponse:
+      type: object
+      properties:
+        speech_understanding:
+          type: object
+          properties:
+            request:
+              $ref: "#/components/schemas/TranslationRequestBody"
+            response:
+              type: object
+              properties:
+                translation:
+                  type: object
+                  properties:
+                    status:
+                      type: string
+        translated_texts:
+          type: object
+          description: 'Translated text keyed by language code (e.g., `{"es": "Texto traducido"}`)'
+          additionalProperties:
+            type: string
+
+        utterances:
+          type: array
+          description: Array of utterances with translations (when `match_original_utterance` is true)
+          items:
+            type: object
+            properties:
+              translated_texts:
+                type: object
+                description: 'Translations keyed by language code (e.g., `{"es": "Texto traducido", "de": "Übersetzter Text"}`). Only present when `match_original_utterance` is enabled.'
+                additionalProperties:
+                  type: string
+        words:
+          type: array
+          items:
+            type: object
+
+    LLMGatewaySpeakerIdentificationResponse:
+      type: object
+      properties:
+        speech_understanding:
+          type: object
+          properties:
+            request:
+              $ref: "#/components/schemas/SpeakerIdentificationRequestBody"
+            response:
+              type: object
+              properties:
+                speaker_identification:
+                  type: object
+                  properties:
+                    mapping:
+                      type: object
+                      description: A mapping of the original generic speaker labels (e.g., "A", "B") to the identified speaker names or roles.
+                      additionalProperties:
+                        type: string
+                    status:
+                      type: string
+                  required:
+                    - status
+        utterances:
+          type: array
+          items:
+            type: object
+        words:
+          type: array
+          items:
+            type: object
+
+    LLMGatewayCustomFormattingResponse:
+      type: object
+      properties:
+        speech_understanding:
+          type: object
+          properties:
+            request:
+              $ref: "#/components/schemas/CustomFormattingRequestBody"
+            response:
+              type: object
+              properties:
+                custom_formatting:
+                  type: object
+                  properties:
+                    mapping:
+                      type: object
+                      additionalProperties:
+                        type: string
+                    formatted_text:
+                      type: string
+                    formatted_utterances:
+                      type: array
+                      description: Array of formatted utterances. Only included when utterances exist and formatting was applied.
+                      items:
+                        type: object
+                    status:
+                      type: string
+                  required:
+                    - mapping
+                    - status
+        utterances:
+          type: array
+          items:
+            type: object
+
+    LLMGatewaySummarizationResponse:
+      type: object
+      properties:
+        speech_understanding:
+          type: object
+          properties:
+            request:
+              $ref: "#/components/schemas/SummarizationRequestBody"
+            response:
+              type: object
+              properties:
+                summarization:
+                  type: object
+                  properties:
+                    summary:
+                      type: array
+                      description: Array of summaries.
+                      items:
+                        type: object
+                    status:
+                      type: string
+                  required:
+                    - summary
+                    - status
+
+    LLMGatewayActionItemsResponse:
+      type: object
+      properties:
+        speech_understanding:
+          type: object
+          properties:
+            request:
+              $ref: "#/components/schemas/ActionItemsRequestBody"
+            response:
+              type: object
+              properties:
+                action_items:
+                  type: object
+                  properties:
+                    items:
+                      type: array
+                      description: Array of action items.
+                      items:
+                        type: object
+                    status:
+                      type: string
+                  required:
+                    - action_items
+                    - status
+
+
+    # Models Endpoint Schemas
+    ListAvailableModelsResponse:
+      type: object
+      description: The response returned by the models endpoint.
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelDetails"
+          description: The list of models available through LLM Gateway.
+      required:
+        - data
+
+    ModelDetails:
+      type: object
+      description: Details about a model available through LLM Gateway.
+      properties:
+        id:
+          type: string
+          description: The model ID. Use this value in the `model` field of a chat completion request.
+          examples: ["qwen3.5-4b-32k-fast"]
+        name:
+          type: string
+          description: The human-readable name of the model.
+          examples: ["Qwen3.5 4B Fast"]
+        description:
+          type: string
+          description: A description of the model.
+        creator:
+          type: string
+          description: The creator of the model.
+          examples: ["Qwen"]
+        context_length:
+          type: integer
+          description: The maximum context length of the model, in tokens.
+          examples: [32768]
+        supported_parameters:
+          type: array
+          items:
+            type: string
+          description: The request parameters and features supported by the model (e.g., `max_tokens`, `temperature`, `tools`, `tool_choice`, `response_format`, `stream`).
+        default_parameters:
+          $ref: "#/components/schemas/DefaultParameters"
+          description: Default parameter values applied to requests for this model. A `null` value means no default is set.
+        top_provider:
+          $ref: "#/components/schemas/TopProvider"
+          description: Information about the best provider for this model. Not yet supported.
+        pricing:
+          $ref: "#/components/schemas/ModelPricing"
+          description: Pricing details for the model, in USD per 1 million tokens.
+        retirement_date:
+          type: integer
+          format: int64
+          description: The Unix timestamp of the model's retirement date. `0` if no retirement date is set.
+        available_regions:
+          type: array
+          items:
+            type: string
+          description: The regions where the model is available (`us`, `eu`, and/or `global`). See [Cloud endpoints & data residency](https://www.assemblyai.com/docs/llm-gateway/cloud-endpoints-and-data-residency) for more details.
+        providers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelProvider"
+          description: The providers that can serve the model. See [Providers](https://www.assemblyai.com/docs/llm-gateway/providers) for more details.
+        default_provider:
+          $ref: "#/components/schemas/ModelProvider"
+          description: The provider that serves requests for this model by default.
+        service_tiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelServiceTier"
+          description: The faster tiers the default provider offers for this model. Omitted when it serves `default` only. See [Service tiers](https://www.assemblyai.com/docs/llm-gateway/service-tiers).
+        date_added:
+          type: string
+          nullable: true
+          description: The date the model was added. `null` for older models.
+        performance:
+          $ref: "#/components/schemas/ModelPerformance"
+          description: Benchmark results for the model on voice post-processing tasks. See [Choose a model](https://www.assemblyai.com/docs/llm-gateway/choose-a-model).
+
+    ModelProvider:
+      type: object
+      description: A provider that serves a model.
+      properties:
+        id:
+          type: string
+          description: The provider ID.
+          examples: ["assemblyai"]
+        name:
+          type: string
+          description: The human-readable name of the provider.
+          examples: ["AssemblyAI"]
+        service_tiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelServiceTier"
+          description: The faster tiers this provider offers for the model. Omitted when it serves `default` only.
+
+    ModelServiceTier:
+      type: object
+      description: A faster tier a provider offers for a model.
+      properties:
+        tier:
+          type: string
+          description: The tier name.
+          examples: ["fast"]
+        pricing:
+          $ref: "#/components/schemas/ModelPricing"
+          description: Pricing for this tier, in USD per 1 million tokens.
+        endpoints:
+          type: array
+          items:
+            type: string
+          description: The endpoints the tier is available on.
+          examples: [["chat_completions"]]
+
+    ModelPerformance:
+      type: object
+      description: >
+        Benchmark results for a model on voice post-processing tasks, produced by
+        [Voice Standard Bench](https://github.com/AssemblyAI/voice-standard-bench).
+        `data` has one entry per audio length bucket and reasoning effort the model was measured with.
+      properties:
+        status:
+          type: string
+          description: The maturity of the performance data. Currently `beta`, which means field names and values can change.
+          examples: ["beta"]
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModelPerformanceData"
+          description: The benchmark results, one entry per bucket and reasoning effort.
+
+    ModelPerformanceData:
+      type: object
+      description: >
+        Benchmark results for one model at one audio length bucket and reasoning effort.
+        Scores are on a 1 to 100 scale, where higher is better. A score of `0` means the
+        benchmark has no data for it, not that the model scored poorly.
+      properties:
+        model:
+          type: string
+          description: The model ID the result is for.
+          examples: ["qwen3.5-4b-32k-fast"]
+        reasoning_effort:
+          type: string
+          description: The `reasoning_effort` the model was measured with. `default` means the benchmark didn't set the parameter. Other values, such as `none`, `low`, and `high`, are separate configurations with their own results.
+          examples: ["default"]
+        bucket:
+          type: string
+          description: The audio length of the transcripts the result is for.
+          enum: ["30s", "120s", "900s", "3600s"]
+        quality_score:
+          type: integer
+          description: The combined quality score. It is the equal-weight average of the tasks that have data.
+        total_cost_usd:
+          type: number
+          format: float
+          description: The total cost in USD of the benchmark samples behind the score.
+        cost_per_quality:
+          type: number
+          format: float
+          description: The mean cost of one benchmark sample, in cents, divided by `quality_score`. Lower is more cost-efficient.
+        hourly_prompt_tokens:
+          type: integer
+          description: The mean prompt tokens for one hour of audio, used to estimate `cost_per_hour_usd`.
+        hourly_completion_tokens:
+          type: integer
+          description: The mean completion tokens for one hour of audio, used to estimate `cost_per_hour_usd`.
+        cost_per_hour_usd:
+          type: number
+          format: float
+          description: The estimated cost in USD to process one hour of audio. It is based on average tokens per hour, so actual cost varies with how fast speakers talk.
+        latency:
+          $ref: "#/components/schemas/ModelPerformanceStats"
+          description: Request latency in seconds.
+        tokens_per_second:
+          type: number
+          format: float
+          description: The output speed, in completion tokens per second.
+        ttft:
+          $ref: "#/components/schemas/ModelPerformanceStats"
+          description: Time to first token in seconds, measured in a separate streaming run. Values of `0` mean it wasn't measured.
+        task_quality:
+          $ref: "#/components/schemas/ModelPerformanceTaskQuality"
+          description: The quality score for each task.
+        task_cost_usd:
+          $ref: "#/components/schemas/ModelPerformanceTaskCost"
+          description: The total cost in USD of the benchmark samples for each task.
+        task_cost_per_quality:
+          $ref: "#/components/schemas/ModelPerformanceTaskCost"
+          description: The `cost_per_quality` value for each task.
+        task_cost_per_hour_usd:
+          $ref: "#/components/schemas/ModelPerformanceTaskCost"
+          description: The estimated cost in USD to process one hour of audio for each task.
+
+    ModelPerformanceStats:
+      type: object
+      description: Summary statistics for a measurement, in seconds.
+      properties:
+        n:
+          type: integer
+          description: The number of samples.
+        min:
+          type: number
+          format: float
+          description: The minimum value.
+        max:
+          type: number
+          format: float
+          description: The maximum value.
+        mean:
+          type: number
+          format: float
+          description: The mean value.
+        p50:
+          type: number
+          format: float
+          description: The median value.
+        p95:
+          type: number
+          format: float
+          description: The 95th percentile value.
+
+    ModelPerformanceTaskQuality:
+      type: object
+      description: A quality score, from 1 to 100, for each task. `0` means the task wasn't measured for this bucket. For example, dictation isn't measured on the `900s` and `3600s` buckets.
+      properties:
+        dictation:
+          type: integer
+          description: Applying spoken dictation commands such as "comma" and "new paragraph". Scored mechanically against an answer key.
+        information_extraction:
+          type: integer
+          description: Extracting participants, action items, decisions, and entities from a transcript as JSON. Scored by an LLM judge.
+        summarization:
+          type: integer
+          description: Summarizing a call transcript. Scored by an LLM judge.
+        text_correction:
+          type: integer
+          description: Cleaning up disfluencies and errors in a transcript without changing its meaning. Scored by an LLM judge.
+
+    ModelPerformanceTaskCost:
+      type: object
+      description: A cost measurement for each task. `0` means the task wasn't measured for this bucket.
+      properties:
+        dictation:
+          type: number
+          format: float
+          description: The value for the dictation task.
+        information_extraction:
+          type: number
+          format: float
+          description: The value for the information extraction task.
+        summarization:
+          type: number
+          format: float
+          description: The value for the summarization task.
+        text_correction:
+          type: number
+          format: float
+          description: The value for the text correction task.
+
+    DefaultParameters:
+      type: object
+      description: Default parameter values applied to requests for this model. A `null` value means no default is set.
+      properties:
+        temperature:
+          type: number
+          format: float
+          nullable: true
+          description: The default temperature for this model, if any.
+        top_p:
+          type: number
+          format: float
+          nullable: true
+          description: The default top_p for this model, if any.
+        frequency_penalty:
+          type: integer
+          nullable: true
+          description: The default frequency penalty for this model, if any.
+
+    TopProvider:
+      type: object
+      description: Information about the best provider for this model. Not yet supported.
+      properties:
+        is_moderated:
+          type: boolean
+          description: Whether the provider moderates requests.
+        context_length:
+          type: integer
+          description: The maximum context length supported by the provider, in tokens.
+        max_completion_tokens:
+          type: integer
+          description: The maximum number of completion tokens supported by the provider.
+
+    ModelPricing:
+      type: object
+      description: Pricing details for the model, in USD per 1 million tokens.
+      properties:
+        global:
+          $ref: "#/components/schemas/ModelPricingData"
+          description: Pricing for global processing. See [Global routing](https://www.assemblyai.com/docs/llm-gateway/cloud-endpoints-and-data-residency#global-routing) for more details.
+        us:
+          $ref: "#/components/schemas/ModelPricingData"
+          description: US-specific pricing. Only present when the model has pricing distinct from global pricing in the US region.
+        eu:
+          $ref: "#/components/schemas/ModelPricingData"
+          description: EU-specific pricing. Only present when the model has pricing distinct from global pricing in the EU region.
+        regional_increase_percent:
+          type: number
+          format: float
+          description: The fractional price increase applied to in-region (US or EU) processing relative to global pricing (e.g., `0.1` means 10%).
+      required:
+        - global
+
+    ModelPricingData:
+      type: object
+      description: Prices in USD per 1 million tokens.
+      properties:
+        prompt:
+          type: number
+          format: float
+          description: The price per 1 million input (prompt) tokens.
+        completions:
+          type: number
+          format: float
+          description: The price per 1 million output (completion) tokens.
+        input_cache_read:
+          type: number
+          format: float
+          description: The price per 1 million cached input tokens read. Only present for models that support prompt caching.
+        input_cache_write:
+          type: number
+          format: float
+          description: The price per 1 million input tokens written to the cache. Only present for models that support prompt caching.
+        input_cache_write_1h:
+          type: number
+          format: float
+          description: The price per 1 million input tokens written to the cache with a 1-hour TTL. Only present for models that support prompt caching.
+
+    # Error Schema
+    DecisionRequest:
+      type: object
+      description: The request body for the decisions endpoint. Unknown fields are rejected.
+      properties:
+        model:
+          type: string
+          enum: [gpt-6-luna, jev-1.13.0]
+          description: The model to use. `jev-1.13.0` requires accepting the Jev opt-in on the [Data Controls](https://www.assemblyai.com/dashboard/settings/data-controls) page.
+        input:
+          description: The evidence every question is asked about. A string, or an array of user messages made of `input_text` parts.
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                additionalProperties: true
+        questions:
+          type: array
+          minItems: 1
+          maxItems: 400
+          items:
+            $ref: "#/components/schemas/DecisionQuestion"
+          description: The questions to answer. Names must be unique.
+        model_region:
+          type: string
+          enum: [global]
+          description: Optional. Set to `global` for global routing. Supported on `gpt-6-luna` only.
+        prompt_cache_key:
+          type: string
+          description: Optional. Requests with the same key share a prompt cache.
+        fallbacks:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecisionFallback"
+          description: Models to try in order if the main request fails. See [Specify fallback models](https://www.assemblyai.com/docs/llm-gateway/fallback).
+        fallback_config:
+          $ref: "#/components/schemas/FallbackConfig"
+      required:
+        - model
+        - input
+        - questions
+
+    DecisionFallback:
+      type: object
+      description: A fallback for a decisions request. `input` and `questions` are inherited from the main request when omitted. Nested fallbacks aren't supported.
+      properties:
+        model:
+          type: string
+          enum: [gpt-6-luna, jev-1.13.0]
+        input:
+          description: Overrides the main request's `input`.
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                additionalProperties: true
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecisionQuestion"
+          description: Overrides the main request's `questions`.
+        model_region:
+          type: string
+          enum: [global]
+          description: Overrides the main request's `model_region`.
+      required:
+        - model
+
+    DecisionQuestion:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [predicate, choice, score]
+          description: "`predicate` asks whether something is true, `choice` picks one of `choices`, and `score` places the input on the scale given by `levels`."
+        name:
+          type: string
+          description: A name for the question, unique within the request. The answer carries the same name.
+        instructions:
+          description: The question. A string, or an array of `input_text` parts (and `input_image` parts on `gpt-6-luna`).
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+                additionalProperties: true
+        choices:
+          type: array
+          minItems: 2
+          items:
+            $ref: "#/components/schemas/DecisionChoice"
+          description: Required for `choice` questions, and not allowed for other types. Values must be unique.
+        levels:
+          type: array
+          minItems: 2
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/DecisionLevel"
+          description: Required for `score` questions, and not allowed for other types. Ordered from lowest to highest.
+      required:
+        - type
+        - name
+        - instructions
+
+    DecisionChoice:
+      type: object
+      properties:
+        value:
+          type: string
+          description: The value returned when this option is chosen.
+        description:
+          type: string
+          description: What this option means.
+      required:
+        - value
+
+    DecisionLevel:
+      type: object
+      properties:
+        label:
+          type: string
+          description: The level's name.
+        description:
+          type: string
+          description: What this level means.
+      required:
+        - label
+
+    DecisionResponse:
+      type: object
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        model:
+          type: string
+          description: The model that answered.
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecisionAnswer"
+          description: One answer per question, in request order.
+        usage:
+          $ref: "#/components/schemas/DecisionUsage"
+
+    DecisionAnswer:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [predicate, choice, score]
+        name:
+          type: string
+          description: The question's name.
+        probability:
+          type: number
+          description: "`predicate` only. The probability that the statement is true."
+        choice:
+          type: string
+          description: "`choice` only. The most likely option's value."
+        score:
+          type: number
+          description: "`score` only. The expected level index, weighted by probability."
+        probabilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/DecisionProbability"
+          description: "`choice` and `score` only. The probability of each option or level, in request order."
+        confidence:
+          type: number
+          description: "`choice` and `score` only. How concentrated the probabilities are, from 0 to 1."
+
+    DecisionProbability:
+      type: object
+      properties:
+        value:
+          description: The option's value for `choice` questions, or the level's index for `score` questions.
+          oneOf:
+            - type: string
+            - type: integer
+        label:
+          type: string
+          description: "`score` only. The level's label."
+        probability:
+          type: number
+
+    DecisionUsage:
+      type: object
+      properties:
+        input_tokens:
+          type: integer
+        input_tokens_details:
+          type: object
+          properties:
+            cached_tokens:
+              type: integer
+            cache_write_tokens:
+              type: integer
+        output_tokens:
+          type: integer
+        output_tokens_details:
+          type: object
+          properties:
+            reasoning_tokens:
+              type: integer
+        total_tokens:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: HTTP status code for the error.
+        message:
+          type: string
+          description: A human-readable description of the error.
+        request_id:
+          type: string
+          format: uuid
+          description: Unique identifier for the request.
+        metadata:
+          type: object
+          description: Optional. Present on 400 responses with per-field validation details.
+          properties:
+            errors:
+              type: array
+              items:
+                type: string
+              description: List of specific validation failure messages.
+      required:
+        - code
+        - message
+        - request_id
+
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: Authorization
